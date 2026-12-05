@@ -1,0 +1,18 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.tree.prefixes",
+  "slice_id": "slice-final",
+  "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+  "attempt_id": "prefix-verified-v3",
+  "result_state": "accepted",
+  "result_hash": "sha256:1776bdb6abdb5a0dc379315b1149538179799e1aeb71990c5af3b27da4b6379a",
+  "evidence": {
+    "prefix-compatibility-regressions": [
+      "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+    ],
+    "prefix-guidance-sync": [
+      "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+    ]
+  },
+  "reason": null
+}

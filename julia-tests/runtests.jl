@@ -68,6 +68,7 @@ try
             include("main.command.find.test.jl")
             include("main.command.tree.test.jl")
             include("main.command.tree.wildcard-current.test.jl")  # standalone tree wildcard receipt target
+            include("main.command.tree.prefixes.test.jl") # Condensed core naming inventory; no demos
             include("main.command.related.test.jl")
             include("main.command.children.test.jl")
             include("main.command.id.test.jl")

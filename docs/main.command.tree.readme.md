@@ -2,6 +2,84 @@
 
 Command overview for `tree`.
 
+## Condensed prefix inventory
+
+```powershell
+recur tree
+recur tree --pre --count --show-sep -d docs
+recur tree main --prefixes --count
+recur tree main.command --pre --show-dirs --show-sep
+git ls-files | recur tree --pre --stdin --count
+```
+
+Bare `recur tree` is exactly equivalent to `recur tree --pre`: it lists all root
+prefixes. `--prefixes` (visible alias `--pre`) lists one level at a time. Provide
+a literal BASE with the flag to list its immediate children. Human output also
+suggests full-tree and next-prefix commands for up to three most frequent roots
+or children, using the actual query directory. These examples do not truncate
+the prefix inventory. With selected stdin input, no fresh filesystem examples
+are emitted because they would lose that selection.
+There is no required project prefix: `main`, `graph`, or any other name can be
+a root. Wildcard BASE values are rejected only in this mode; omit BASE for roots.
+`--depth` controls filesystem traversal, not the displayed hierarchy level.
+
+`--count` shows distinct selected-file counts and shares. A root row includes
+files at that root and below it. When drilling down, exact-base files are counted
+separately; child shares use all valid scoped files, including exact-base files.
+Different extensions/locations count separately, repeated stdin paths do not.
+Multiple explicit separators can produce overlapping rows; the report says when
+their shares can sum above 100%. Counts express naming concentration, not accepted
+work or test success.
+
+`--show-dirs` adds grouped actual parent folders and counts, without listing every
+file. It requires prefix mode (omit BASE or add `--pre`). `--show-sep` reports effective separators and their
+origins: a configured lane/config path, explicit CLI setting, or dot default.
+`--sep` changes parsing; `--sep-replace-default` changes display. Root queries merge
+configured lanes; a prefix can be shared by dot-named docs and underscore-named
+source. BASE uses the first explicit separator, or dots when authored with dots;
+otherwise it uses the selected directory's configured separator/default.
+
+JSON/piped output uses the opt-in `recur-tree-prefixes-v1` schema. It includes
+`base_segments`, per-row full `segments` (including the root prefix), `prefix`,
+`file_count`, `share_percent`, `has_children`, and separator origins. The segment
+array preserves identity when an authored segment contains the display separator.
+`locations` appears only with `--show-dirs`. `counts` exposes `valid_files`,
+`base_files`, and `invalid_files`. `coverage.complete` and `diagnostics` expose
+empty segments, unavailable/out-of-root inputs and traversal failures. Partial
+inventories exit 0 with explicit incomplete coverage; invalid input/config exits 2.
+Empty directories and missing literal bases return an empty inventory, exit 0.
+
+Selection remains read-only and does not introduce cache/build exclusions.
+Like legacy tree discovery, it skips hidden filenames but visits hidden directories;
+a root inventory can therefore include `.recur/config.toml` and retained outputs.
+Use `-d` or selected stdin paths to choose the area you mean. Directory-depth
+limits also apply to prefix stdin paths relative to the selected root. Paths must
+remain within that root; aliases to the same canonical file path count once.
+
+To count exact final hierarchy segments before the final extension:
+
+```powershell
+recur files '**.complete' -d docs --sep . --count
+$paths = @(
+    recur files '**.complete' -d docs --sep . --json | ConvertFrom-Json
+    recur files '**.completed' -d docs --sep . --json | ConvertFrom-Json
+)
+$paths | Sort-Object -Unique |
+    recur tree --pre --stdin --sep . --count --show-dirs --show-sep
+```
+
+Run the final command at the project root so returned `docs/...` paths resolve
+once. `complete` and `completed` are separate literals; `incomplete` and
+`task.complete.notes.md` do not match the exact `**.complete` ending. For mixed
+lanes, select with each lane's separator (e.g. `**_completed` under underscore
+source) before unioning. These are filename queries; configured Eventness
+completion vocabulary is separately inspected with `recur warp config`.
+
+defines: main.command.tree.prefixes.documentation
+consumer: main.command.tree.prefixes
+
+## Recursive trees
+
 `tree` accepts either a literal hierarchy base or a full wildcard pattern. When
 the query has a literal prefix before its first wildcard, that prefix anchors
 the rendered tree. For example, this renders every `current` state under

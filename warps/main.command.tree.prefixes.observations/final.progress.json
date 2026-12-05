@@ -1,0 +1,248 @@
+{
+  "blocked": [],
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "completed_slices": [
+    "cli-docs-and-tests",
+    "counts-and-diagnostics",
+    "prefix-inventory",
+    "slice-0",
+    "slice-final"
+  ],
+  "conflicts": [],
+  "contract_status": "declared-gates-satisfied",
+  "counts": {
+    "blocked": 0,
+    "conflicting": 0,
+    "covered": 5,
+    "pending": 0,
+    "required": 5,
+    "stale_contract": 0
+  },
+  "covered": [
+    "cli-docs-and-tests",
+    "counts-and-diagnostics",
+    "prefix-inventory",
+    "slice-0",
+    "slice-final"
+  ],
+  "current_slice": null,
+  "evidence_status": "declared",
+  "gate_evidence": [
+    {
+      "evidence": [
+        {
+          "method": "manual-reference; producer not rerun",
+          "reasons": [],
+          "reference": "warps/main.command.tree.prefixes.observations/baseline.json",
+          "status": "declared"
+        }
+      ],
+      "gate": "prefixes-red-baseline",
+      "satisfied": true,
+      "slice_id": "slice-0",
+      "status": "declared"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 39 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "prefix-inventory-acceptance",
+      "satisfied": true,
+      "slice_id": "prefix-inventory",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 39 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "prefix-counts-and-diagnostics-acceptance",
+      "satisfied": true,
+      "slice_id": "counts-and-diagnostics",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 39 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "prefix-cli-and-julia-acceptance",
+      "satisfied": true,
+      "slice_id": "cli-docs-and-tests",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 39 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "prefix-compatibility-regressions",
+      "satisfied": true,
+      "slice_id": "slice-final",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 39 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "prefix-guidance-sync",
+      "satisfied": true,
+      "slice_id": "slice-final",
+      "status": "checked"
+    }
+  ],
+  "goal": "Discover condensed root prefixes with bare tree/--pre, drill into literal prefixes, and inspect counts, full segment chains, folder groups and effective separator origins.",
+  "layers": [
+    "cli-docs-and-tests@prefix-verified-v3",
+    "counts-and-diagnostics@prefix-verified-v3",
+    "prefix-inventory@prefix-verified-v3",
+    "slice-0@prefix-baseline-v1",
+    "slice-final@prefix-verified-v3"
+  ],
+  "manifest": "warps/main.command.tree.prefixes.warp-map.json",
+  "pending": [],
+  "ready_slices": [],
+  "root": "\\\\?\\C:\\src\\recur",
+  "schema": "warp-progress-v1",
+  "slices": [
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.slice-0:v1",
+      "depends_on": [],
+      "evidence_gates": [
+        "prefixes-red-baseline"
+      ],
+      "evidence_mode": "declared",
+      "gate_rules": {},
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-0",
+      "slice_uuid": "01a24716-fc10-72f1-aca8-7949ee63017c",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v3",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "prefix-inventory-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-inventory-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "prefix-inventory",
+      "slice_uuid": "01a24717-bcfc-72f9-a512-0a426b4f38c8",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.counts-and-diagnostics:v3",
+      "depends_on": [
+        "prefix-inventory"
+      ],
+      "evidence_gates": [
+        "prefix-counts-and-diagnostics-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-counts-and-diagnostics-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "counts-and-diagnostics",
+      "slice_uuid": "01a24717-bcfc-7a08-be21-7c45add2aaa5",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v3",
+      "depends_on": [
+        "counts-and-diagnostics"
+      ],
+      "evidence_gates": [
+        "prefix-cli-and-julia-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-cli-and-julia-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "cli-docs-and-tests",
+      "slice_uuid": "01a24717-bcfc-7144-968d-fbc79a54bc43",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+      "depends_on": [
+        "cli-docs-and-tests"
+      ],
+      "evidence_gates": [
+        "prefix-compatibility-regressions",
+        "prefix-guidance-sync"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-compatibility-regressions": {
+          "allow_skipped": false,
+          "kind": "test"
+        },
+        "prefix-guidance-sync": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-final",
+      "slice_uuid": "01a24716-fc10-7f15-a4ac-dc699c33a494",
+      "state": "complete"
+    }
+  ],
+  "stale_contract": [],
+  "state": "complete",
+  "warnings": [],
+  "warp_id": "main.command.tree.prefixes"
+}

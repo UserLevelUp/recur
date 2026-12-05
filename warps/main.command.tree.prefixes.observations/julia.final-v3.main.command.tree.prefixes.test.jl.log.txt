@@ -1,0 +1,14 @@
+  -> recur tree --pre --count --show-dirs --show-sep -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur tree --prefixes --count --show-dirs --show-sep -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur tree --count --show-dirs --show-sep -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur tree main.command --pre -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur files **.complete -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1\docs --sep . --json
+  -> recur files **_completed -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1\src --sep _ --json
+  -> recur tree main --pre -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur tree absent --pre -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+  -> recur tree ** --pre -d C:\Users\marcn\AppData\Local\Temp\jl_DXzNc1 --json
+Test Summary:  | Pass  Total  Time
+selected suite |   37     37  2.1s
+PREFIX_COUNTS={"passed":37,"errors":0,"broken":0,"failed":0}
+
+STDERR:

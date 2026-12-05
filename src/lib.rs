@@ -21,6 +21,7 @@ pub mod reveal_query;
 pub mod search;
 pub mod trace_relationships;
 pub mod tree;
+pub mod tree_prefixes;
 pub mod warp_bubble;
 pub mod warp_discovery;
 pub mod warp_dispatch;

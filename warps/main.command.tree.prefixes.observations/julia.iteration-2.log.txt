@@ -1,0 +1,10 @@
+  -> recur tree --pre --count --show-dirs --show-sep -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+  -> recur tree --prefixes --count --show-dirs --show-sep -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+  -> recur tree main.command --pre -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+  -> recur files **.complete -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7\docs --sep . --json
+  -> recur files **_completed -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7\src --sep _ --json
+  -> recur tree main --pre -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+  -> recur tree absent --pre -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+  -> recur tree ** --pre -d C:\Users\marcn\AppData\Local\Temp\jl_IDGBr7 --json
+Test Summary:         | Pass  Total  Time
+tree prefix inventory |   35     35  1.8s

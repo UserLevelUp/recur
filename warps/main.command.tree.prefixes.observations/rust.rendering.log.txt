@@ -1,0 +1,9 @@
+   Compiling recur v0.2.8 (C:\src\recur)
+    Finished `release-safe` profile [optimized] target(s) in 7.94s
+     Running unittests src\lib.rs (target\release-safe\deps\recur-b4367c2ea332edc5.exe)
+
+running 1 test
+test tree_prefixes::tests::partial_walk_errors_and_human_rendering_remain_visible ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 0.00s
+

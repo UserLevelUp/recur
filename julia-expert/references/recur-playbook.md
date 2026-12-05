@@ -21,6 +21,14 @@ The same query-first workflow is portable to external projects (including Visual
 
 ## Fast Rehydration
 
+For naming orientation, `recur tree --pre --count -d ROOT` summarizes roots;
+`recur tree main --pre` drills into immediate children when `main` is relevant.
+Add `--show-dirs --show-sep` for physical folder groups and parsing provenance.
+JSON `segments` includes the root prefix; display separators do not replace that
+identity. Inspect scope and `coverage.complete` before drawing project-wide
+conclusions. Prefix counts remain filename observations. Existing exact-ending
+`files` selections can feed this view through stdin. No Lang or demo is required.
+
 ### Focused core skills
 
 For a cold start, `recur --help` points to typed skill discovery and the

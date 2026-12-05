@@ -1,0 +1,153 @@
+{
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "current_slice": null,
+  "goal": "Discover condensed root prefixes with bare tree/--pre, drill into literal prefixes, and inspect counts, full segment chains, folder groups and effective separator origins.",
+  "intelligence_baseline": "host-current",
+  "invariants": [
+    "Bare recur tree is exactly equivalent to --prefixes (visible alias --pre). Literal-BASE recursive outputs remain unchanged without prefix flags.",
+    "One row describes one immediate hierarchy prefix. Never recursively print descendant filenames in this condensed view.",
+    "Counts describe distinct physical file paths in the selected scope, not importance, trace-ID occurrence counts, or acceptance. Reuse configured lane separators and explicit overrides.",
+    "Do not infer main as a mandatory namespace or silently exclude unrelated roots, single-segment stems, test data, or generated files from the selected scope.",
+    "Empty hierarchy segments are diagnosed with source paths and never emitted as blank prefix rows. Query and output coverage limits remain visible.",
+    "Core tree queries are read-only. Existing --depth remains filesystem traversal depth. The separate hierarchy-depth Warp is not a dependency.",
+    "Predicted final Eventness is a target; only observed evidence can satisfy implementation gates. Optional demos are not added to ordinary core regression runs.",
+    "Reuse --show-sep for effective separator provenance: configured lane/config source, explicit CLI override, or default; a combined prefix may have multiple origins.",
+    "Each condensed row retains an unambiguous full segments array including the root prefix; displayed prefix strings do not substitute for parsing identity.",
+    "Optional --show-dirs exposes grouped actual parent-directory paths, distinct selected-file counts and effective separators; default output remains condensed.",
+    "Exact terminal complete/completed segment selection composes through existing files queries and stdin; literal suffix counts do not imply accepted work or configured Eventness semantics."
+  ],
+  "required_slices": [
+    {
+      "slice_id": "slice-0",
+      "slice_uuid": "01a24716-fc10-72f1-aca8-7949ee63017c",
+      "contract_hash": "contract:main.command.tree.prefixes.slice-0:v1",
+      "depends_on": [],
+      "evidence_gates": [
+        "prefixes-red-baseline"
+      ],
+      "evidence_mode": "declared",
+      "intelligence_tick": 0
+    },
+    {
+      "slice_id": "prefix-inventory",
+      "slice_uuid": "01a24717-bcfc-72f9-a512-0a426b4f38c8",
+      "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v3",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "prefix-inventory-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "prefix-inventory-acceptance": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "counts-and-diagnostics",
+      "slice_uuid": "01a24717-bcfc-7a08-be21-7c45add2aaa5",
+      "contract_hash": "contract:main.command.tree.prefixes.counts-and-diagnostics:v3",
+      "depends_on": [
+        "prefix-inventory"
+      ],
+      "evidence_gates": [
+        "prefix-counts-and-diagnostics-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "prefix-counts-and-diagnostics-acceptance": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "cli-docs-and-tests",
+      "slice_uuid": "01a24717-bcfc-7144-968d-fbc79a54bc43",
+      "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v3",
+      "depends_on": [
+        "counts-and-diagnostics"
+      ],
+      "evidence_gates": [
+        "prefix-cli-and-julia-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "prefix-cli-and-julia-acceptance": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "slice-final",
+      "slice_uuid": "01a24716-fc10-7f15-a4ac-dc699c33a494",
+      "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+      "depends_on": [
+        "cli-docs-and-tests"
+      ],
+      "evidence_gates": [
+        "prefix-compatibility-regressions",
+        "prefix-guidance-sync"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "prefix-compatibility-regressions": {
+          "kind": "test",
+          "allow_skipped": false
+        },
+        "prefix-guidance-sync": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    }
+  ],
+  "schema": "warp-bubble-map-v1",
+  "warp_id": "main.command.tree.prefixes",
+  "evidence_root": "..",
+  "trace_ids": {
+    "defines": [
+      "main.command.tree.prefixes.plan"
+    ],
+    "consumes": [
+      "main.command.tree.prefixes",
+      "main.command.tree.prefixes.segment_chain",
+      "main.command.tree.prefixes.locations",
+      "main.command.tree.prefixes.suffix_selection"
+    ],
+    "produces": [
+      "main.command.tree.prefixes.acceptance"
+    ]
+  },
+  "planning_status": "implementation observed; acceptance is computed from checked gates",
+  "related_warps": [
+    {
+      "warp_id": "main.command.tree.hierarchy-depth",
+      "relationship": "separate opt-in view; shared source ownership; no acceptance dependency or silent contract change"
+    },
+    {
+      "warp_id": "main.command.init.cold-start-orientation",
+      "relationship": "future orientation can reference implemented prefix discovery; no dependency"
+    }
+  ],
+  "final_state": {
+    "description": "A human can see the immediate naming organization and its concentration, then drill down one prefix at a time using tree --prefixes/--pre and optional counts.",
+    "required_observations": [
+      "Bare tree, --prefixes and --pre produce the same root inventory; human examples for frequent prefixes do not truncate the inventory.",
+      "Scoped literal-base drill-down emits immediate children only, with segment-exact matching.",
+      "Counts and shares expose a dominant prefix within the selected scope; malformed names and incomplete reads cannot masquerade as a clean complete inventory.",
+      "Existing configured-tree and wildcard-current regressions remain compatible; core Julia coverage runs independently of demos.",
+      "Full segment chains include the root prefix and remain unambiguous across parsing/display separators.",
+      "Opt-in directory groups locate matching files and retain per-location separator provenance without expanding all filenames.",
+      "Exact-ending files selections can be counted alone or passed through stdin into the condensed organization view with matching separator rules."
+    ]
+  }
+}

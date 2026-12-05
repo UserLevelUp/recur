@@ -1,0 +1,459 @@
+{
+  "base": null,
+  "base_segments": [],
+  "counts": {
+    "base_files": 0,
+    "invalid_files": 0,
+    "valid_files": 408
+  },
+  "coverage": {
+    "complete": true,
+    "input": "filesystem",
+    "overlapping_rows": false
+  },
+  "diagnostics": [],
+  "display_separator": ".",
+  "max_depth": null,
+  "prefixes": [
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "AGENT",
+      "prefix": "AGENT",
+      "segments": [
+        "AGENT"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "README",
+      "prefix": "README",
+      "segments": [
+        "README"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "accepted",
+      "prefix": "accepted",
+      "segments": [
+        "accepted"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "chocolatey-smoke",
+      "prefix": "chocolatey-smoke",
+      "segments": [
+        "chocolatey-smoke"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "clippy",
+      "prefix": "clippy",
+      "segments": [
+        "clippy"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "eventness_explained_whitepaper",
+      "prefix": "eventness_explained_whitepaper",
+      "segments": [
+        "eventness_explained_whitepaper"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "inputs",
+      "prefix": "inputs",
+      "segments": [
+        "inputs"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "julia-focused",
+      "prefix": "julia-focused",
+      "segments": [
+        "julia-focused"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "julia-full",
+      "prefix": "julia-full",
+      "segments": [
+        "julia-full"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "linux-package",
+      "prefix": "linux-package",
+      "segments": [
+        "linux-package"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 373,
+      "has_children": true,
+      "name": "main",
+      "prefix": "main",
+      "segments": [
+        "main"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 91.42156862745098
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "main_command_children_stdin",
+      "prefix": "main_command_children_stdin",
+      "segments": [
+        "main_command_children_stdin"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur",
+      "prefix": "recur",
+      "segments": [
+        "recur"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-demo-tests",
+      "prefix": "recur-demo-tests",
+      "segments": [
+        "recur-demo-tests"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-expert",
+      "prefix": "recur-expert",
+      "segments": [
+        "recur-expert"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-lang",
+      "prefix": "recur-lang",
+      "segments": [
+        "recur-lang"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-trace-id",
+      "prefix": "recur-trace-id",
+      "segments": [
+        "recur-trace-id"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-warp",
+      "prefix": "recur-warp",
+      "segments": [
+        "recur-warp"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": true,
+      "name": "recur-watch",
+      "prefix": "recur-watch",
+      "segments": [
+        "recur-watch"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "rust-final",
+      "prefix": "rust-final",
+      "segments": [
+        "rust-final"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "rust-linux-focused",
+      "prefix": "rust-linux-focused",
+      "segments": [
+        "rust-linux-focused"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    },
+    {
+      "file_count": 14,
+      "has_children": true,
+      "name": "warp10",
+      "prefix": "warp10",
+      "segments": [
+        "warp10"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 3.4313725490196076
+    },
+    {
+      "file_count": 1,
+      "has_children": false,
+      "name": "windows-package",
+      "prefix": "windows-package",
+      "segments": [
+        "windows-package"
+      ],
+      "separators": [
+        {
+          "config_path": "C:/src/recur/.recur/config.toml",
+          "directory": "docs/",
+          "lane": "docs",
+          "origin": "config",
+          "separator": "."
+        }
+      ],
+      "share_percent": 0.24509803921568626
+    }
+  ],
+  "query_separator": ".",
+  "root": "C:/src/recur/docs",
+  "schema": "recur-tree-prefixes-v1"
+}

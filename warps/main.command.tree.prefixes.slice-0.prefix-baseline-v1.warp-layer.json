@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.tree.prefixes",
+  "slice_id": "slice-0",
+  "contract_hash": "contract:main.command.tree.prefixes.slice-0:v1",
+  "attempt_id": "prefix-baseline-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:a173a2dbc3f4a1c1cc5d93f6a8b192e660acf7d69b06e0d17193d087dc8e9471",
+  "evidence": {
+    "prefixes-red-baseline": [
+      "warps/main.command.tree.prefixes.observations/baseline.json"
+    ]
+  },
+  "reason": null
+}

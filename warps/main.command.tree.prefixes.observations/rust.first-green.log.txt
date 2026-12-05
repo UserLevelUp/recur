@@ -1,0 +1,59 @@
+   Compiling recur v0.2.8 (C:\src\recur)
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src\main.rs:867:78
+    |
+759 | fn main() {
+    | --------- this function should return `Result` or `Option` to accept `?`
+...
+867 |                     Some(recur::r#trait::read_resolved_paths_from_stdin(&dir)?)
+    |                                                                              ^ cannot use the `?` operator in a function that returns `()`
+    |
+help: consider adding return type
+    |
+759 | fn main() -> Result<(), Box<dyn std::error::Error>> {
+    |           +++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src\main.rs:873:26
+    |
+759 | fn main() {
+    | --------- this function should return `Result` or `Option` to accept `?`
+...
+873 |                 }, input)?;
+    |                          ^ cannot use the `?` operator in a function that returns `()`
+    |
+help: consider adding return type
+    |
+759 | fn main() -> Result<(), Box<dyn std::error::Error>> {
+    |           +++++++++++++++++++++++++++++++++++++++++
+
+error[E0277]: the `?` operator can only be used in a function that returns `Result` or `Option` (or another type that implements `FromResidual`)
+   --> src\main.rs:875:73
+    |
+759 | fn main() {
+    | --------- this function should return `Result` or `Option` to accept `?`
+...
+875 |                     println!("{}", serde_json::to_string_pretty(&report)?);
+    |                                                                         ^ cannot use the `?` operator in a function that returns `()`
+    |
+help: consider adding return type
+    |
+759 | fn main() -> Result<(), Box<dyn std::error::Error>> {
+    |           +++++++++++++++++++++++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> src\main.rs:879:24
+    |
+759 | fn main() {
+    |          - expected `()` because of default return type
+...
+879 |                 return Ok(());
+    |                        ^^^^^^ expected `()`, found `Result<(), _>`
+    |
+    = note: expected unit type `()`
+                    found enum `Result<(), _>`
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `recur` (bin "recur") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...

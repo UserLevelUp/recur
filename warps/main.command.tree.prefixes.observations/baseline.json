@@ -1,0 +1,126 @@
+{
+  "schema": "tree-prefixes-baseline-v1",
+  "trace_id": "main.command.tree.prefixes.baseline",
+  "observed_date": "2026-12-05",
+  "source_revision": "340c00a0b6864cdd0710be0ae5d41fd50a175159",
+  "state": "gap-observed; no feature acceptance",
+  "executable": {
+    "path": "target\\release-safe\\recur.exe",
+    "sha256": "65acc96d5df4ef1d330e165563a63e68cdd1d01ab660d323d0cf369a50ace1a0",
+    "relationship": "local retained build; version label is not proof it matches source HEAD"
+  },
+  "fixture": {
+    "files": {
+      "main.md": "exact base\n",
+      "main.command.tree.readme.md": "tree docs\n",
+      "main.command.tree.readme.jl": "tree script\n",
+      "main.command.trace.readme.md": "trace docs\n",
+      "main.lang.query.readme.md": "lang docs\n",
+      "demo.blackjack.current.md": "demo\n",
+      "skippy.persona.current.md": "persona\n",
+      "mainly.other.md": "boundary\n",
+      "main..fixture.md": "empty hierarchy segment\n"
+    },
+    "sha256": {
+      "demo.blackjack.current.md": "a33f1eaa6dde74881fb719324e3255265f37fdfe27291b3253b86099fec6aca0",
+      "main..fixture.md": "3e16dd105cd2da0d49e5009f3c66b32fc94bf8d5679262053076a8103afe79a7",
+      "main.command.trace.readme.md": "2beea3066da47802960a081bf46dba5fc9429dc9384f7ec3f4d7d66628ea8a26",
+      "main.command.tree.readme.jl": "2ef3720f39ee4c2c827bc2b771435f04eadaedcf2264027a47be1b85aaed4fe9",
+      "main.command.tree.readme.md": "85cd984c4fad7f5d306113de0faa79c56a2f2febc4075e17ccd918087167f5de",
+      "main.lang.query.readme.md": "23cc8b2cb6025636dc6039a7400cb4e021ea78521aa511defc4fa7eb0f56a316",
+      "main.md": "994518ebbb1607b2c26dc963638a7d19ef57001dd7b39337eea000e3864d7a0f",
+      "mainly.other.md": "54fbbe747a73d8f32cbfc3b1b28a9c3bdb7dd21d94b829a203aecd79cdbb367f",
+      "skippy.persona.current.md": "ffddab13333a43d61607598e939e216c14e74cd4bcc2d2fe5379faacb654e6e0"
+    },
+    "temporary_root": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+    "retention": "temporary files removed after observation; exact reconstructable inputs retained here"
+  },
+  "commands": [
+    {
+      "case": "help",
+      "argv": [
+        "C:\\src\\recur\\target\\release-safe\\recur.exe",
+        "tree",
+        "--help"
+      ],
+      "working_directory": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+      "exit_code": 0,
+      "stdout": "Show recursive hierarchy tree for files\n\nExamples: recur tree \"LevelController\" recur tree \"ServiceName\" --depth 2 git diff --name-only | recur tree \"**\" --stdin\n\nUsage: recur.exe tree [OPTIONS] <BASE>\n\nArguments:\n  <BASE>\n          Base name to build tree from\n\nOptions:\n  -d, --dir <DIR>\n          Root directory to search\n          \n          [default: .]\n\n      --depth <DEPTH>\n          Maximum depth to display\n\n      --count\n          Show file counts\n\n      --ascii\n          Use ASCII instead of Unicode\n\n      --stdin\n          Read file paths from stdin instead of searching filesystem\n\n      --color\n          Use color in output\n\n      --json\n          Output as JSON\n\n      --sep <CHAR>\n          Hierarchy separator character (default: '.') Use '_' for Rust modules, '-' for kebab-case, ':' for namespaces May be provided multiple times for multi-separator queries\n\n      --sep-replace-default <CHAR>\n          When using multiple separators, normalize output to this separator\n\n      --show-sep\n          Show which separator was used for each file (e.g., [.] or [_])\n\n  -h, --help\n          Print help (see a summary with '-h')\n",
+      "stderr": ""
+    },
+    {
+      "case": "missing-root-prefixes",
+      "argv": [
+        "C:\\src\\recur\\target\\release-safe\\recur.exe",
+        "tree",
+        "--prefixes",
+        "--json"
+      ],
+      "working_directory": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--prefixes' found\n\n  tip: to pass '--prefixes' as a value, use '-- --prefixes'\n\nUsage: recur.exe tree [OPTIONS] <BASE>\n\nFor more information, try '--help'.\n"
+    },
+    {
+      "case": "missing-child-alias",
+      "argv": [
+        "C:\\src\\recur\\target\\release-safe\\recur.exe",
+        "tree",
+        "main",
+        "--pre",
+        "--json"
+      ],
+      "working_directory": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+      "exit_code": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--pre' found\n\n  tip: to pass '--pre' as a value, use '-- --pre'\n\nUsage: recur.exe tree <BASE>\n\nFor more information, try '--help'.\n"
+    },
+    {
+      "case": "legacy-root-wildcard",
+      "argv": [
+        "C:\\src\\recur\\target\\release-safe\\recur.exe",
+        "tree",
+        "**",
+        "--json"
+      ],
+      "working_directory": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+      "exit_code": 0,
+      "stdout": "{\n  \"name\": \"**\",\n  \"children\": [],\n  \"path\": null\n}\n",
+      "stderr": ""
+    },
+    {
+      "case": "legacy-main-tree",
+      "argv": [
+        "C:\\src\\recur\\target\\release-safe\\recur.exe",
+        "tree",
+        "main",
+        "--json"
+      ],
+      "working_directory": "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-baseline-x88pmhh9",
+      "exit_code": 0,
+      "stdout": "{\n  \"name\": \"main\",\n  \"children\": [\n    {\n      \"name\": \"\",\n      \"children\": [\n        {\n          \"name\": \"fixture\",\n          \"children\": [],\n          \"path\": \".\\\\main..fixture.md\"\n        }\n      ],\n      \"path\": null\n    },\n    {\n      \"name\": \"command\",\n      \"children\": [\n        {\n          \"name\": \"trace\",\n          \"children\": [\n            {\n              \"name\": \"readme\",\n              \"children\": [],\n              \"path\": \".\\\\main.command.trace.readme.md\"\n            }\n          ],\n          \"path\": null\n        },\n        {\n          \"name\": \"tree\",\n          \"children\": [\n            {\n              \"name\": \"readme\",\n              \"children\": [],\n              \"path\": \".\\\\main.command.tree.readme.md\"\n            }\n          ],\n          \"path\": null\n        }\n      ],\n      \"path\": null\n    },\n    {\n      \"name\": \"lang\",\n      \"children\": [\n        {\n          \"name\": \"query\",\n          \"children\": [\n            {\n              \"name\": \"readme\",\n              \"children\": [],\n              \"path\": \".\\\\main.lang.query.readme.md\"\n            }\n          ],\n          \"path\": null\n        }\n      ],\n      \"path\": null\n    }\n  ],\n  \"path\": \".\\\\main.md\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "observation_checks": {
+    "canonical_flag_missing": true,
+    "alias_missing": true,
+    "help_omits_new_flags": true,
+    "wildcard_returns_empty_root": true,
+    "legacy_main_has_expected_branches": true,
+    "legacy_tree_exposes_empty_segment": true,
+    "queries_read_only": true
+  },
+  "summary": {
+    "observation_checks_passed": 7,
+    "feature_tests_run": 0,
+    "implementation_accepted": false
+  },
+  "source_fingerprints": {
+    "src/main.rs": "sha256:be111041cfe4c86ed55ef3f30a3f7b8e802af58bbaa074bcf352dc30ec1b49a7",
+    "src/main_command_tree_impl.rs": "sha256:5f4f1c449538f7a5fb5c3899ea8f75e713be8a43308ce2c63058ad6c505b70af",
+    "src/tree.rs": "sha256:6e546644f2a547d19218863e37bda284283d11dc19ff7b4c5ec755d6d615d31f",
+    "src/search.rs": "sha256:0020167bb694e5adceadb5455835758b2fe8e6ce5c87b1864f99746fd49c3059",
+    "src/project_config.rs": "sha256:b9836a81fe330b2c42910430214d6ec644b0575c276dbf418d42691411e664a7"
+  }
+}

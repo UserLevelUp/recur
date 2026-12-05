@@ -49,13 +49,20 @@ intended project/evidence root; read its map/readme and focused tests.
 `list --scan-all` bypasses configured discovery roots/exclusions; use it only
 when wider discovery is needed.
 
-For a bird’s-eye view, give a compact list of branches with one useful path or
+For a birdâ€™s-eye view, give a compact list of branches with one useful path or
 next query per branch. Expand the branch relevant to the task.
 
-1. **Map the area.** Run `recur tree BASE -d ROOT --json` and summarize its
-   immediate children. Include `recur lang -d ROOT` when formal sources matter.
+1. **Map the area.** Run `recur tree` (same root view as `--pre`), or add `--count -d ROOT` for file shares,
+   then `recur tree BASE --pre -d ROOT` for immediate children. Add `--show-dirs`
+   and `--show-sep` for folder groups and effective separator origins. Inspect
+   full segment arrays, scope and incomplete-coverage diagnostics in JSON.
+   Counts describe selected filenames, not acceptance. Use `files '**.complete'`
+   (or a separately selected `completed` ending) and stdin for a focused inventory;
+   select with compatible lane separators. Older binaries need ordinary
+   `recur tree BASE --json` plus a child projection. Include `recur lang -d ROOT`
+   when formal sources matter.
 2. **Read recorded attention.** Use `recur reveal LANE -d ROOT` for the capsule
-   and its `pull.first` / `pull.then` pointers. Narrow `-d` to the capsule’s
+   and its `pull.first` / `pull.then` pointers. Narrow `-d` to the capsuleâ€™s
    directory when discovery is ambiguous. Use `recur files` for configured
    Eventness suffixes and check source records for supersession and evidence.
 3. **Find the topic set.** Use `recur trace-id PATTERN -d ROOT` for paths, then

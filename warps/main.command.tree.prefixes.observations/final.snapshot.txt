@@ -1,0 +1,53 @@
+
+== Checkpoint Snapshot ==
+git.branch: recur-lang
+git.head: 340c00a Expand Recur hardening roadmap and skill guidance
+git.worktree: dirty=28
+lane.state.src.current: none
+lane.state.docs.current: docs/main.choco.todo.current.md, docs/main.command.tests.progress.current.md, docs/main.command.warp.identity-policy.verification.current.md, docs/main.command.watch.cli-art.todo.current.md, docs/main.demo.skippy.trace-id.todo.current.md, docs/main.demo.sudoku.eyeball-order.todo.current.md, docs/main.demo.sudoku.trace-id.todo.current.md, docs/main.improvement.pre27and28.todo.current.md, docs/main.package.crates-io.todo.current.md, docs/main.version.a.0.2.8.todo.current.md
+lane.state.julia-tests.current: julia-tests/fixtures\warp-status-v1\blocked\demo.project.blocked.current.md, julia-tests/fixtures\warp-status-v1\sub-optimum\demo.project.needs.current.md
+lane.state.scripts.current: none
+lane.state.benches.current: none
+lane.state.choco.current: none
+lane.state.demos.current: demos/blackjack-lab\main.blackjack.dependencies.review.todo.current.md, demos/blackjack-web\rivals\main.blackjack.rivals.verification.current.md, demos/blackjack-web\split\main.blackjack.web.split.analysis.current.md, demos/blackjack-web\split\main.blackjack.web.split.design.todo.current.md, demos/blackjack-web\split\main.blackjack.web.split.tests.todo.current.md, demos/reveal-artifact-types\skill.recur.eventness.todo.current.md, demos/skippy-adaptive-comms\skippy.relationship.playful.precise.current.txt, demos/sudoku\table\move.1.current.md, demos/sudoku\table\move.2.current.md, demos/sudoku\table\move.3.current.md, demos/sudoku\table\result.1.current.md, demos/sudoku\table\result.2.current.md, demos/sudoku\table\result.3.current.md
+lane.state.git-monkey.current: .recur/git-monkey/git-monkey.last-run.current.md, .recur/git-monkey/git-monkey.status.current.md, .recur/git-monkey/git-monkey.work.current.md
+lane.state.julia-expert.current: none
+lane.state.skippy.current: .recur/skippy/skippy.persona.relationship-phase.current.md, .recur/skippy/skippy.persona.voice-upgrade.current.md, .recur/skippy/skippy.quips.log.current.md, .recur/skippy/skippy.work.current.md
+lane.state.skippy1.current: .recur/skippy1/skippy1.coordinator.current.md, .recur/skippy1/skippy1.snapshots.current.md, .recur/skippy1/skippy1.status.current.md, .recur/skippy1/skippy1.work.current.md
+lane.state.skippy2.current: .recur/skippy2/skippy2.last-run.current.md, .recur/skippy2/skippy2.status.current.md, .recur/skippy2/skippy2.work.current.md
+lane.state.target2.current: none
+lane.state.test-monkey.current: .recur/test-monkey/test-monkey.last-run.current.md, .recur/test-monkey/test-monkey.status.current.md, .recur/test-monkey/test-monkey.work.current.md
+lane.state.test-quick.current: none
+lane.state.test-quick-2.current: none
+lane.state.test-stdin.current: none
+lane.state.tmp-flatten-check.current: none
+lane.state.tmp-multi-sep.current: none
+lane.state.tmp-recur-semantics-probe-01.current: none
+lane.state.tmp-sep-spike.current: none
+lane.state.ulu-docs.current: none
+lane.state.warp-merge.current: .recur/warp-merge/warp-merge.implementation.todo.current.md
+lane.state.tests.passed: .recur\tests\main.command.reveal.artifact-types.cargo.test.e3f77417666c.passed.complete.md, .recur\tests\main.command.reveal.artifact-types.julia127.test.e3f77417666c.passed.complete.md, .recur\tests\main.command.tree.wildcard-current.test.751b4ca73e70.passed.complete.md
+lane.state.tests.failed: none
+lane.separator.src: _
+lane.separator.docs: .
+lane.separator.julia-tests: .
+lane.separator.scripts: _
+lane.separator.benches: _
+lane.separator.choco: .
+lane.separator.demos: .
+lane.separator.git-monkey: .
+lane.separator.julia-expert: -
+lane.separator.skippy: .
+lane.separator.skippy1: .
+lane.separator.skippy2: .
+lane.separator.target2: -
+lane.separator.test-monkey: .
+lane.separator.test-quick: -
+lane.separator.test-quick-2: .
+lane.separator.test-stdin: .
+lane.separator.tmp-flatten-check: .
+lane.separator.tmp-multi-sep: _
+lane.separator.tmp-recur-semantics-probe-01: .
+lane.separator.tmp-sep-spike: _
+lane.separator.ulu-docs: -
+lane.separator.warp-merge: .

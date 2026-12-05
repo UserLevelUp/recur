@@ -1,0 +1,170 @@
+{
+  "schema": "tree-prefixes-verification-runs-v1",
+  "rust": {
+    "passed": 356,
+    "failed": 0,
+    "ignored": 0,
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--profile",
+      "release-safe",
+      "--tests",
+      "--lib",
+      "--bins"
+    ],
+    "exit_code": 0,
+    "log": "warps\\main.command.tree.prefixes.observations\\cargo.final-v4.log.txt"
+  },
+  "julia": [
+    {
+      "suite": "main.command.tree.prefixes.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.prefixes.test.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-final-ej0lu7oq"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 37,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "log": "warps\\main.command.tree.prefixes.observations\\julia.final-v4.main.command.tree.prefixes.test.jl.log.txt"
+    },
+    {
+      "suite": "runtests.tree.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; setup_test_environment(); ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\runtests.tree.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-final-8lcrm2yo"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "errors": 0,
+        "broken": 2,
+        "failed": 0
+      },
+      "log": "warps\\main.command.tree.prefixes.observations\\julia.final-v4.runtests.tree.jl.log.txt"
+    },
+    {
+      "suite": "main.command.tree.wildcard-current.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.wildcard-current.test.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-prefixes-final-imzvamkm"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "log": "warps\\main.command.tree.prefixes.observations\\julia.final-v4.main.command.tree.wildcard-current.test.jl.log.txt"
+    }
+  ],
+  "legacy_compatibility": {
+    "previous_executable": {
+      "path": "C:\\src\\recur\\.recur\\evidence-binaries\\tree-prefixes-pre-v3\\recur.exe",
+      "sha256": "65acc96d5df4ef1d330e165563a63e68cdd1d01ab660d323d0cf369a50ace1a0"
+    },
+    "candidate_executable": {
+      "path": "C:\\src\\recur\\target\\release-safe\\recur.exe",
+      "sha256": "204c6603979501ba5f0e9ce491995b67829fe4b642b93661a961964ce628c512"
+    },
+    "comparisons": [
+      {
+        "argv": [
+          "tree",
+          "main",
+          "--json"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      },
+      {
+        "argv": [
+          "tree",
+          "main",
+          "--count"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      },
+      {
+        "argv": [
+          "tree",
+          "main.**.current.**",
+          "--json"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      },
+      {
+        "argv": [
+          "tree",
+          "main",
+          "--depth",
+          "1",
+          "--json"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      },
+      {
+        "argv": [
+          "tree",
+          "main",
+          "-d",
+          "src",
+          "--json"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      },
+      {
+        "argv": [
+          "tree",
+          "main",
+          "--sep",
+          ".",
+          "--json"
+        ],
+        "exit_code": 0,
+        "byte_identical": true
+      }
+    ]
+  },
+  "installed": {
+    "path": "C:\\Users\\marcn\\.cargo\\bin\\recur.exe",
+    "sha256": "204c6603979501ba5f0e9ce491995b67829fe4b642b93661a961964ce628c512",
+    "matches_tested_executable": true,
+    "bare_and_aliases_identical": true
+  },
+  "versions": {
+    "cargo": "cargo 1.97.1 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "julia": "julia version 1.12.0"
+  },
+  "scope_notes": [
+    "Rust lib/bin/integration tests selected; seven pre-existing ignored doctests were observed separately in cargo.final.log.txt.",
+    "Two pre-existing Julia @test_broken depth assertions remain expected-broken, not ordinary passing assertions.",
+    "No demos selected; no implementation worker was delegated."
+  ]
+}

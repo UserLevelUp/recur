@@ -170,16 +170,26 @@ enum Commands {
     /// Examples:
     ///   recur tree "LevelController"
     ///   recur tree "ServiceName" --depth 2
+    ///   recur tree --pre --count --show-sep
+    ///   recur tree main --prefixes --show-dirs
     ///   git diff --name-only | recur tree "**" --stdin
     Tree {
-        /// Base name to build tree from
-        base: String,
+        /// Base name to expand; omit to list root prefixes (same as --pre)
+        base: Option<String>,
+
+        /// Condense immediate prefixes instead of expanding all descendants
+        #[arg(long, visible_alias = "pre")]
+        prefixes: bool,
+
+        /// Include grouped physical directories in prefix mode
+        #[arg(long)]
+        show_dirs: bool,
 
         /// Root directory to search
         #[arg(short = 'd', long, default_value = ".")]
         dir: PathBuf,
 
-        /// Maximum depth to display
+        /// Maximum filesystem directory depth to traverse
         #[arg(long)]
         depth: Option<usize>,
 
@@ -845,47 +855,72 @@ fn main() {
         }
         Commands::Tree {
             base,
+            prefixes,
+            show_dirs,
             dir,
             depth,
             count,
             ascii,
             stdin,
         } => {
-            if cli.sep.is_empty() {
-                main_command_tree_impl::execute_configured(
-                    base,
-                    dir,
-                    depth,
-                    count,
-                    !ascii,
+            if prefixes || base.is_none() {
+                main_command_tree_impl::execute_prefixes(
+                    recur::tree_prefixes::PrefixOptions {
+                        root: dir,
+                        base,
+                        separators: CliSeparatorPolicy::parse_explicit_separators(&cli.sep),
+                        display_separator: replace_default,
+                        max_depth: depth,
+                        show_dirs,
+                    },
                     stdin,
-                    replace_default,
+                    count,
                     show_sep,
+                    !ascii,
                     cli.json,
                 )
             } else {
-                let command_separators =
-                    CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
-                let separator = command_separators.last().copied().unwrap_or('.');
-
-                // Use multi-separator if multiple separators or new flags are present
-                if command_separators.len() > 1 || replace_default.is_some() || show_sep {
-                    main_command_tree_impl::execute_with_separators(
+                let base = base.expect("BASE is present in the recursive branch");
+                if show_dirs {
+                    Err(anyhow::anyhow!(
+                        "--show-dirs requires prefix mode: omit BASE or add --pre"
+                    ))
+                } else if cli.sep.is_empty() {
+                    main_command_tree_impl::execute_configured(
                         base,
                         dir,
                         depth,
                         count,
                         !ascii,
                         stdin,
-                        command_separators.clone(),
                         replace_default,
                         show_sep,
                         cli.json,
                     )
                 } else {
-                    main_command_tree_impl::execute(
-                        base, dir, depth, count, !ascii, stdin, separator, cli.json,
-                    )
+                    let command_separators =
+                        CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
+                    let separator = command_separators.last().copied().unwrap_or('.');
+
+                    // Use multi-separator if multiple separators or new flags are present
+                    if command_separators.len() > 1 || replace_default.is_some() || show_sep {
+                        main_command_tree_impl::execute_with_separators(
+                            base,
+                            dir,
+                            depth,
+                            count,
+                            !ascii,
+                            stdin,
+                            command_separators.clone(),
+                            replace_default,
+                            show_sep,
+                            cli.json,
+                        )
+                    } else {
+                        main_command_tree_impl::execute(
+                            base, dir, depth, count, !ascii, stdin, separator, cli.json,
+                        )
+                    }
                 }
             }
         }

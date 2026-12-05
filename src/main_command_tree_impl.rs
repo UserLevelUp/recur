@@ -9,6 +9,31 @@ use recur::tree::HierarchyTree;
 use std::path::PathBuf;
 use std::process;
 
+pub fn execute_prefixes(
+    options: recur::tree_prefixes::PrefixOptions,
+    stdin: bool,
+    count: bool,
+    show_sep: bool,
+    unicode: bool,
+    json: bool,
+) -> anyhow::Result<()> {
+    let input = if stdin {
+        Some(read_resolved_paths_from_stdin(&options.root)?)
+    } else {
+        None
+    };
+    let report = recur::tree_prefixes::collect(&options, input)?;
+    if json || !atty::is(atty::Stream::Stdout) {
+        println!("{}", serde_json::to_string_pretty(&report)?);
+    } else {
+        print!(
+            "{}",
+            recur::tree_prefixes::render(&report, count, show_sep, unicode)
+        );
+    }
+    Ok(())
+}
+
 pub fn execute_configured(
     base: String,
     dir: PathBuf,

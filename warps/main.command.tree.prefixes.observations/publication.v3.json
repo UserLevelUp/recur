@@ -1,0 +1,81 @@
+[
+  {
+    "slice": "prefix-inventory",
+    "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v3",
+    "publication": {
+      "schema": "recur-warp-complete-v1",
+      "warp_id": "main.command.tree.prefixes",
+      "slice_id": "prefix-inventory",
+      "attempt_id": "prefix-verified-v3",
+      "state": "written",
+      "path": "warps/main.command.tree.prefixes.prefix-inventory.prefix-verified-v3.warp-layer.json",
+      "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v3",
+      "result_hash": "sha256:1776bdb6abdb5a0dc379315b1149538179799e1aeb71990c5af3b27da4b6379a",
+      "evidence": {
+        "prefix-inventory-acceptance": [
+          "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+        ]
+      }
+    }
+  },
+  {
+    "slice": "counts-and-diagnostics",
+    "contract_hash": "contract:main.command.tree.prefixes.counts-and-diagnostics:v3",
+    "publication": {
+      "schema": "recur-warp-complete-v1",
+      "warp_id": "main.command.tree.prefixes",
+      "slice_id": "counts-and-diagnostics",
+      "attempt_id": "prefix-verified-v3",
+      "state": "written",
+      "path": "warps/main.command.tree.prefixes.counts-and-diagnostics.prefix-verified-v3.warp-layer.json",
+      "contract_hash": "contract:main.command.tree.prefixes.counts-and-diagnostics:v3",
+      "result_hash": "sha256:1776bdb6abdb5a0dc379315b1149538179799e1aeb71990c5af3b27da4b6379a",
+      "evidence": {
+        "prefix-counts-and-diagnostics-acceptance": [
+          "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+        ]
+      }
+    }
+  },
+  {
+    "slice": "cli-docs-and-tests",
+    "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v3",
+    "publication": {
+      "schema": "recur-warp-complete-v1",
+      "warp_id": "main.command.tree.prefixes",
+      "slice_id": "cli-docs-and-tests",
+      "attempt_id": "prefix-verified-v3",
+      "state": "written",
+      "path": "warps/main.command.tree.prefixes.cli-docs-and-tests.prefix-verified-v3.warp-layer.json",
+      "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v3",
+      "result_hash": "sha256:1776bdb6abdb5a0dc379315b1149538179799e1aeb71990c5af3b27da4b6379a",
+      "evidence": {
+        "prefix-cli-and-julia-acceptance": [
+          "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+        ]
+      }
+    }
+  },
+  {
+    "slice": "slice-final",
+    "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+    "publication": {
+      "schema": "recur-warp-complete-v1",
+      "warp_id": "main.command.tree.prefixes",
+      "slice_id": "slice-final",
+      "attempt_id": "prefix-verified-v3",
+      "state": "written",
+      "path": "warps/main.command.tree.prefixes.slice-final.prefix-verified-v3.warp-layer.json",
+      "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+      "result_hash": "sha256:1776bdb6abdb5a0dc379315b1149538179799e1aeb71990c5af3b27da4b6379a",
+      "evidence": {
+        "prefix-compatibility-regressions": [
+          "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+        ],
+        "prefix-guidance-sync": [
+          "evidence:warps/main.command.tree.prefixes.verification.evidence.json"
+        ]
+      }
+    }
+  }
+]

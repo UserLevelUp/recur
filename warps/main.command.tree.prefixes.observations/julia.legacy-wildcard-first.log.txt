@@ -1,0 +1,3 @@
+  -> recur tree main.**.current.** -d C:\Users\marcn\AppData\Local\Temp\jl_9PgA46 --json
+Test Summary:               | Pass  Total  Time
+recur tree wildcard current |    7      7  0.3s

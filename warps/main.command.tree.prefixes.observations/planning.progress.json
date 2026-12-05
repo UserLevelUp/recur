@@ -1,0 +1,198 @@
+{
+  "blocked": [],
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "completed_slices": [
+    "slice-0"
+  ],
+  "conflicts": [],
+  "contract_status": "unresolved",
+  "counts": {
+    "blocked": 0,
+    "conflicting": 0,
+    "covered": 1,
+    "pending": 4,
+    "required": 5,
+    "stale_contract": 0
+  },
+  "covered": [
+    "slice-0"
+  ],
+  "current_slice": "prefix-inventory",
+  "evidence_status": "declared",
+  "gate_evidence": [
+    {
+      "evidence": [
+        {
+          "method": "manual-reference; producer not rerun",
+          "reasons": [],
+          "reference": "warps/main.command.tree.prefixes.observations/baseline.json",
+          "status": "declared"
+        }
+      ],
+      "gate": "prefixes-red-baseline",
+      "satisfied": true,
+      "slice_id": "slice-0",
+      "status": "declared"
+    },
+    {
+      "evidence": [],
+      "gate": "prefix-inventory-acceptance",
+      "satisfied": false,
+      "slice_id": "prefix-inventory",
+      "status": "absent"
+    },
+    {
+      "evidence": [],
+      "gate": "prefix-counts-and-diagnostics-acceptance",
+      "satisfied": false,
+      "slice_id": "counts-and-diagnostics",
+      "status": "absent"
+    },
+    {
+      "evidence": [],
+      "gate": "prefix-cli-and-julia-acceptance",
+      "satisfied": false,
+      "slice_id": "cli-docs-and-tests",
+      "status": "absent"
+    },
+    {
+      "evidence": [],
+      "gate": "prefix-compatibility-regressions",
+      "satisfied": false,
+      "slice_id": "slice-final",
+      "status": "absent"
+    },
+    {
+      "evidence": [],
+      "gate": "prefix-guidance-sync",
+      "satisfied": false,
+      "slice_id": "slice-final",
+      "status": "absent"
+    }
+  ],
+  "goal": "Add read-only tree --prefixes with visible --pre alias for root discovery and immediate-child drill-down, with scoped file counts and malformed-name diagnostics.",
+  "layers": [
+    "slice-0@prefix-baseline-v1"
+  ],
+  "manifest": "warps/main.command.tree.prefixes.warp-map.json",
+  "pending": [
+    "cli-docs-and-tests",
+    "counts-and-diagnostics",
+    "prefix-inventory",
+    "slice-final"
+  ],
+  "ready_slices": [
+    "prefix-inventory"
+  ],
+  "root": "\\\\?\\C:\\src\\recur",
+  "schema": "warp-progress-v1",
+  "slices": [
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.slice-0:v1",
+      "depends_on": [],
+      "evidence_gates": [
+        "prefixes-red-baseline"
+      ],
+      "evidence_mode": "declared",
+      "gate_rules": {},
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-0",
+      "slice_uuid": "01a24716-fc10-72f1-aca8-7949ee63017c",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v1",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "prefix-inventory-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-inventory-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": true,
+      "slice_id": "prefix-inventory",
+      "slice_uuid": "01a24717-bcfc-72f9-a512-0a426b4f38c8",
+      "state": "pending"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.counts-and-diagnostics:v1",
+      "depends_on": [
+        "prefix-inventory"
+      ],
+      "evidence_gates": [
+        "prefix-counts-and-diagnostics-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-counts-and-diagnostics-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "counts-and-diagnostics",
+      "slice_uuid": "01a24717-bcfc-7a08-be21-7c45add2aaa5",
+      "state": "pending"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v1",
+      "depends_on": [
+        "counts-and-diagnostics"
+      ],
+      "evidence_gates": [
+        "prefix-cli-and-julia-acceptance"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-cli-and-julia-acceptance": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "cli-docs-and-tests",
+      "slice_uuid": "01a24717-bcfc-7144-968d-fbc79a54bc43",
+      "state": "pending"
+    },
+    {
+      "contract_hash": "contract:main.command.tree.prefixes.slice-final:v1",
+      "depends_on": [
+        "cli-docs-and-tests"
+      ],
+      "evidence_gates": [
+        "prefix-compatibility-regressions",
+        "prefix-guidance-sync"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "prefix-compatibility-regressions": {
+          "allow_skipped": false,
+          "kind": "test"
+        },
+        "prefix-guidance-sync": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-final",
+      "slice_uuid": "01a24716-fc10-7f15-a4ac-dc699c33a494",
+      "state": "pending"
+    }
+  ],
+  "stale_contract": [],
+  "state": "incomplete",
+  "warnings": [],
+  "warp_id": "main.command.tree.prefixes"
+}

@@ -146,3 +146,11 @@
 /julia-tests/runtests.lane.coordination.jl text eol=crlf
 /julia-tests/runtests.trace-id.jl text eol=lf
 /tests/trace_id_role_classification.rs text eol=lf
+# Condensed prefix inventory: portable source-bound acceptance inputs.
+/src/tree_prefixes.rs text eol=lf
+/tests/tree_prefixes.rs text eol=lf
+/julia-tests/main.command.tree.prefixes.test.jl text eol=lf
+/tests/tree_configured_lanes.rs text eol=crlf
+/julia-tests/runtests.tree.jl text eol=crlf
+/julia-tests/main.command.tree.wildcard-current.test.jl text eol=crlf
+/docs/main.command.tree.readme.md text eol=crlf
