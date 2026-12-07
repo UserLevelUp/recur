@@ -1,0 +1,14 @@
+{
+  "recur": {
+    "path": "C:\\Users\\marcn\\.cargo\\bin\\recur.exe",
+    "prior_path": "C:\\src\\recur\\.recur\\evidence-binaries\\usability-before-v1\\recur.exe",
+    "sha256": "626f7d0db292612d8d1fbd9ddf54e84a5cfdd04afb4e82a4072262e81790689e",
+    "prior_sha256": "204c6603979501ba5f0e9ce491995b67829fe4b642b93661a961964ce628c512"
+  },
+  "recur-git": {
+    "path": "C:\\Users\\marcn\\.cargo\\bin\\recur-git.exe",
+    "prior_path": "C:\\src\\recur\\.recur\\evidence-binaries\\usability-before-v1\\recur-git.exe",
+    "sha256": "0d257fb8652bc1b3583ef409187879d216de3eda6ed488998eea72a109c4fb3d",
+    "prior_sha256": "4fa05cb74c013620247c4a3f9ae6eb179a1cc5c1966ee696ef8a87caa7c61991"
+  }
+}

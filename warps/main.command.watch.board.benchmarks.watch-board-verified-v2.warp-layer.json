@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.watch.board",
+  "slice_id": "benchmarks",
+  "contract_hash": "contract:main.command.watch.board.benchmarks:v1",
+  "attempt_id": "watch-board-verified-v2",
+  "result_state": "accepted",
+  "result_hash": "sha256:2e1dc76a06284e2a5b67c322d9607b602a6cbbeb68ae2ac774954cc701687aa4",
+  "evidence": {
+    "benchmark-reproducibility-tests": [
+      "evidence:warps/main.command.watch.board.benchmark.evidence.json"
+    ]
+  },
+  "reason": null
+}

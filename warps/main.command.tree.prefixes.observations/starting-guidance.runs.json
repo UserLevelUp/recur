@@ -1,0 +1,175 @@
+{
+  "rust": {
+    "argv": [
+      "cargo",
+      "test",
+      "--locked",
+      "--profile",
+      "release-safe",
+      "--tests",
+      "--lib",
+      "--bins"
+    ],
+    "exit_code": 0,
+    "prefix_cases": [
+      "roots_alias_counts_and_segment_exact_drilldown",
+      "empty_terminal_missing_and_invalid_inputs",
+      "configured_locations_separator_sources_and_override",
+      "stdin_scope_duplicates_missing_and_overlapping_interpretations",
+      "depth_scope_diagnostics_and_piped_output",
+      "ending_selection_roundtrip_and_no_query_writes",
+      "literal_segments_survive_display_normalization_and_stdin_depth",
+      "tree_prefixes::tests::partial_walk_errors_and_human_rendering_remain_visible",
+      "tree_prefixes::tests::examples_rank_occurrences_preserve_root_and_omit_stdin_suggestions"
+    ],
+    "passed": 356,
+    "failed": 0,
+    "ignored": 0
+  },
+  "julia": [
+    {
+      "suite": "main.command.tree.prefixes.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.prefixes.test.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-guidance-julia-focn733y"
+      ],
+      "exit_code": 0,
+      "passed": 37,
+      "errors": 0,
+      "broken": 0,
+      "failed": 0
+    },
+    {
+      "suite": "runtests.tree.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; setup_test_environment(); ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\runtests.tree.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-guidance-julia-gx02295d"
+      ],
+      "exit_code": 0,
+      "passed": 16,
+      "errors": 0,
+      "broken": 2,
+      "failed": 0
+    },
+    {
+      "suite": "main.command.tree.wildcard-current.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); cd(ARGS[3]) do; ts = @testset \"selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"PREFIX_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken))); end",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.wildcard-current.test.jl",
+        "C:\\Users\\marcn\\AppData\\Local\\Temp\\recur-guidance-julia-w4q43dp0"
+      ],
+      "exit_code": 0,
+      "passed": 7,
+      "errors": 0,
+      "broken": 0,
+      "failed": 0
+    }
+  ],
+  "legacy_comparisons": [
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--count"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main.**.current.**",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--depth",
+        "1",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "-d",
+        "src",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--sep",
+        ".",
+        "--json"
+      ],
+      "byte_identical": true
+    }
+  ],
+  "starting_recipe": {
+    "valid_docs_files": 408,
+    "main_files": 373,
+    "main_share": 91.42156862745098
+  },
+  "checks": [
+    "Only the project skill changed among earlier scope files (['recur-expert/SKILL.md'])",
+    "Original accepted result bytes match",
+    "Rust lib/bin/integration regression passed",
+    "Rust case passed: roots_alias_counts_and_segment_exact_drilldown",
+    "Rust case passed: empty_terminal_missing_and_invalid_inputs",
+    "Rust case passed: configured_locations_separator_sources_and_override",
+    "Rust case passed: stdin_scope_duplicates_missing_and_overlapping_interpretations",
+    "Rust case passed: depth_scope_diagnostics_and_piped_output",
+    "Rust case passed: ending_selection_roundtrip_and_no_query_writes",
+    "Rust case passed: literal_segments_survive_display_normalization_and_stdin_depth",
+    "Rust case passed: tree_prefixes::tests::partial_walk_errors_and_human_rendering_remain_visible",
+    "Rust case passed: tree_prefixes::tests::examples_rank_occurrences_preserve_root_and_omit_stdin_suggestions",
+    "Julia suite passed with expected broken count: main.command.tree.prefixes.test.jl",
+    "Julia suite passed with expected broken count: runtests.tree.jl",
+    "Julia suite passed with expected broken count: main.command.tree.wildcard-current.test.jl",
+    "Previous executable digest matches compatibility baseline",
+    "Legacy byte comparison passes: tree main --json",
+    "Legacy byte comparison passes: tree main --count",
+    "Legacy byte comparison passes: tree main.**.current.** --json",
+    "Legacy byte comparison passes: tree main --depth 1 --json",
+    "Legacy byte comparison passes: tree main -d src --json",
+    "Legacy byte comparison passes: tree main --sep . --json",
+    "Bare tree and explicit prefix aliases agree",
+    "Docs root recipe detects the main majority",
+    "Drill-down recipe yields ancestry, folders and separator provenance",
+    "Exact terminal segment count executes",
+    "Project skill validates"
+  ],
+  "executable_sha256": "cac24f414ca35c44b11bd3e742b78dab7033e4b120a9cb2e811b0434d055fba4",
+  "date": "2026-12-05",
+  "scope": "Core regression and selected Julia tree suites; only the project skill changed among the previous evidence inputs."
+}

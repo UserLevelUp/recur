@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "watch-board-v1-prefix-cli-and-julia-acceptance",
+  "map": "warps/main.command.tree.prefixes.warp-map.json",
+  "warp_id": "main.command.tree.prefixes",
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "slice_id": "cli-docs-and-tests",
+  "contract_hash": "contract:main.command.tree.prefixes.cli-docs-and-tests:v3",
+  "policy_hash": "fnv1a64:562e6d151e7bdcf5",
+  "layer": "warps/main.command.tree.prefixes.cli-docs-and-tests.prefix-verified-v3.warp-layer.json",
+  "layer_hash": "fnv1a64:c32dba2bb9536e7e",
+  "gate": "prefix-cli-and-julia-acceptance",
+  "from_reference": "evidence:warps/main.command.tree.prefixes.path-pipeline-recheck.evidence.json",
+  "from_hash": "fnv1a64:b4760ccf01631f13",
+  "to_reference": "evidence:warps/main.command.tree.prefixes.watch-board-recheck.evidence.json",
+  "to_hash": "fnv1a64:b9151d8ac691d295",
+  "reason": "Rechecked the unchanged contract after Watch board Julia registration and Git attribute changes. See the current focused suites, Rust run and byte-for-byte CLI comparisons."
+}

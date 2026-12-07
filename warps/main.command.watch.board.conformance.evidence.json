@@ -1,0 +1,41 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "conformance verification for main.command.watch.board",
+  "project": "recur",
+  "configuration": "Retained release-safe Windows CLI, board-specific tests and declared inputs",
+  "platform": "win32",
+  "executed_at_unix": 1796578839,
+  "result_artifact": "warps/main.command.watch.board.observations/conformance.verified-v2.result.json",
+  "result_fingerprint": "fnv1a64:ed3c8e9526eea4dc",
+  "source": {
+    "revision": "705549263328b2fb6ee3dfa33df6c559c6320c61",
+    "dirty": true,
+    "files": {
+      ".gitattributes": "fnv1a64:3cc3fee1f1f3a453",
+      ".recur/evidence-binaries/watch-board-v2/recur-watch-fault.exe": "fnv1a64:dafadcb42b1acd31",
+      ".recur/evidence-binaries/watch-board-v2/recur-watch.exe": "fnv1a64:02f4fb4aef8357e3",
+      ".recur/evidence-binaries/watch-board-v2/recur.exe": "fnv1a64:6c9390040b011f8e",
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "julia-tests/main.command.watch.board.test.jl": "fnv1a64:6906481a8c385e1e",
+      "julia-tests/runtests.jl": "fnv1a64:e3d42335065ddcef",
+      "julia-tests/runtests.setup.jl": "fnv1a64:b1016573498c42a3",
+      "src/lib.rs": "fnv1a64:0d25ae45b95b068e",
+      "src/main_command_watch_query_impl.rs": "fnv1a64:9ca9a92bb1d3b314",
+      "src/parser.rs": "fnv1a64:876c201f8c3f8479",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/recur_watch_main.rs": "fnv1a64:5f03f487f21aaa80",
+      "src/trace_relationships.rs": "fnv1a64:9b5006828cbf0232",
+      "src/trait/trace_id.rs": "fnv1a64:79a0ffe7b7a908a8",
+      "src/uuid7.rs": "fnv1a64:4f1f4ebd00f06bc6",
+      "src/watch_board.rs": "fnv1a64:7068bd6330853867",
+      "src/watch_board_events.rs": "fnv1a64:4a55d1d2dc788e26",
+      "src/watch_eventness.rs": "fnv1a64:569acdea64aeba73",
+      "warps/main.command.watch.board.contract.md": "fnv1a64:c168325bdd46c9aa",
+      "warps/main.command.watch.board.observations/expected-red.json": "fnv1a64:fa00116e7ef1c953",
+      "warps/main.command.watch.board.observations/main.command.watch.board.test.jl.verified-v2.log.txt": "fnv1a64:629ebc918b6ab73a",
+      "warps/main.command.watch.board.observations/runs-v2.json": "fnv1a64:30521d7d447a8532"
+    }
+  }
+}

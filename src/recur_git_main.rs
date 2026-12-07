@@ -9,6 +9,7 @@ use recur::companion_config_init::{self, InitSpec};
 use recur::parser::HierarchyPattern;
 use recur::project_config;
 use recur::search::{FileSearcher, SearchOptions};
+use serde::Serialize;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -47,7 +48,7 @@ struct CheckpointSettings {
     default_log_path: Option<PathBuf>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 struct LaneState {
     name: String,
     display_dir: String,
@@ -56,7 +57,7 @@ struct LaneState {
     current_files: Vec<PathBuf>,
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, Serialize)]
 struct TestReceiptState {
     passed: Vec<PathBuf>,
     failed: Vec<PathBuf>,
@@ -77,12 +78,17 @@ enum Commands {
     ///
     /// Examples:
     ///   recur-git checkpoint --snapshot
+    ///   recur-git checkpoint --snapshot --json
     ///   recur-git checkpoint --emit-parallel --checkpoint-id ck-children-01
     ///   recur-git checkpoint --append-parallel --checkpoint-id ck-children-01 -f checkpoints.md
     Checkpoint {
         /// Print checkpoint snapshot (git + lane state + separator)
         #[arg(long)]
         snapshot: bool,
+
+        /// Emit one structured, read-only checkpoint snapshot
+        #[arg(long, requires = "snapshot", conflicts_with_all = ["run_tests", "run_julia_tests", "emit_parallel", "append_parallel"])]
+        json: bool,
 
         /// Run `cargo test --quiet` as part of checkpoint
         #[arg(long)]
@@ -144,6 +150,7 @@ fn main() {
         Commands::Init { dir, dry_run, json } => init_checkpoint(&dir, dry_run, json),
         Commands::Checkpoint {
             snapshot,
+            json,
             run_tests,
             run_julia_tests,
             emit_parallel,
@@ -160,6 +167,7 @@ fn main() {
                 file,
                 src_separator,
                 snapshot,
+                json,
                 run_tests,
                 run_julia_tests,
             )
@@ -221,6 +229,7 @@ fn execute_checkpoint(
     file: Option<PathBuf>,
     src_separator: char,
     snapshot: bool,
+    json: bool,
     run_tests: bool,
     run_julia_tests: bool,
 ) -> anyhow::Result<()> {
@@ -229,7 +238,21 @@ fn execute_checkpoint(
     let test_receipts = collect_test_receipts(&settings.project_root)?;
     let git_state = collect_git_state();
 
-    if snapshot {
+    if json {
+        let data = serde_json::json!({
+            "schema": "recur-git-checkpoint-snapshot-v1",
+            "project_root": settings.project_root,
+            "git": {
+                "branch": git_state.branch,
+                "head": git_state.head,
+                "worktree": git_state.worktree_status(),
+                "dirty_count": git_state.dirty_count,
+            },
+            "lanes": lane_states,
+            "test_receipts": test_receipts,
+        });
+        println!("{}", serde_json::to_string_pretty(&data)?);
+    } else if snapshot {
         print_snapshot(&git_state, &lane_states, &test_receipts);
     }
 
@@ -265,30 +288,68 @@ fn execute_checkpoint(
 
 #[derive(Debug)]
 struct GitState {
-    branch: String,
-    head: String,
-    worktree: String,
+    branch: Option<String>,
+    head: Option<String>,
+    dirty_count: Option<usize>,
 }
 
+impl GitState {
+    fn worktree_status(&self) -> &'static str {
+        match self.dirty_count {
+            Some(0) => "clean",
+            Some(_) => "dirty",
+            None => "unknown",
+        }
+    }
+
+    fn worktree_text(&self) -> String {
+        match self.dirty_count {
+            Some(count) if count > 0 => format!("dirty={count}"),
+            _ => self.worktree_status().into(),
+        }
+    }
+}
+
+// defines: main.command.usability.quick_fixes.git_snapshot
 fn collect_git_state() -> GitState {
-    let branch = run_capture("git", &["rev-parse", "--abbrev-ref", "HEAD"])
-        .unwrap_or_else(|| "unknown".to_string());
-    let head = run_capture("git", &["log", "--oneline", "-n", "1"])
-        .unwrap_or_else(|| "unknown".to_string());
-    let dirty_count = run_capture("git", &["status", "--short"])
-        .map(|s| s.lines().filter(|l| !l.trim().is_empty()).count())
-        .unwrap_or(0);
-    let worktree = if dirty_count == 0 {
-        "clean".to_string()
-    } else {
-        format!("dirty={}", dirty_count)
-    };
+    let branch = run_capture("git", &["rev-parse", "--abbrev-ref", "HEAD"]);
+    let head = run_capture("git", &["log", "--oneline", "-n", "1"]);
+    let dirty_count = Command::new("git")
+        .args(["--no-optional-locks", "status", "--porcelain=v1", "-z"])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .and_then(|output| count_git_status_records(&output.stdout));
 
     GitState {
         branch,
         head,
-        worktree,
+        dirty_count,
     }
+}
+
+fn count_git_status_records(bytes: &[u8]) -> Option<usize> {
+    if bytes.is_empty() {
+        return Some(0);
+    }
+    let mut records = bytes.strip_suffix(b"\0")?.split(|&byte| byte == 0);
+    let mut count = 0;
+    while let Some(record) = records.next() {
+        if record.len() < 4 || record[2] != b' ' {
+            return None;
+        }
+        if record[..2]
+            .iter()
+            .any(|&status| matches!(status, b'R' | b'C'))
+        {
+            // Porcelain -z uses a second NUL-terminated path for a rename or copy.
+            if records.next()?.is_empty() {
+                return None;
+            }
+        }
+        count += 1;
+    }
+    Some(count)
 }
 
 fn run_capture(program: &str, args: &[&str]) -> Option<String> {
@@ -494,9 +555,9 @@ fn find_files_by_pattern(
 
 fn print_snapshot(git: &GitState, lane_states: &[LaneState], test_receipts: &TestReceiptState) {
     println!("\n== Checkpoint Snapshot ==");
-    println!("git.branch: {}", git.branch);
-    println!("git.head: {}", git.head);
-    println!("git.worktree: {}", git.worktree);
+    println!("git.branch: {}", git.branch.as_deref().unwrap_or("unknown"));
+    println!("git.head: {}", git.head.as_deref().unwrap_or("unknown"));
+    println!("git.worktree: {}", git.worktree_text());
     for lane in lane_states {
         println!(
             "lane.state.{}.current: {}",
@@ -558,9 +619,15 @@ fn build_parallel_entry(
         format_paths(&test_receipts.failed)
     ));
 
-    lines.push(format!("- lane.git.branch: {}", git.branch));
-    lines.push(format!("- lane.git.head: {}", git.head));
-    lines.push(format!("- lane.git.worktree: {}", git.worktree));
+    lines.push(format!(
+        "- lane.git.branch: {}",
+        git.branch.as_deref().unwrap_or("unknown")
+    ));
+    lines.push(format!(
+        "- lane.git.head: {}",
+        git.head.as_deref().unwrap_or("unknown")
+    ));
+    lines.push(format!("- lane.git.worktree: {}", git.worktree_text()));
 
     for lane in lane_states {
         lines.push(format!(
@@ -833,9 +900,9 @@ mod tests {
     #[test]
     fn build_parallel_entry_contains_checkpoint_id() {
         let git = GitState {
-            branch: "dogfooding".to_string(),
-            head: "abc123 test".to_string(),
-            worktree: "dirty=3".to_string(),
+            branch: Some("dogfooding".into()),
+            head: Some("abc123 test".into()),
+            dirty_count: Some(3),
         };
         let lanes = vec![LaneState {
             name: "src".to_string(),
@@ -848,6 +915,17 @@ mod tests {
         assert!(entry.contains("### ck-test"));
         assert!(entry.contains("lane.separator.src: _"));
         assert!(entry.contains("lane.state.tests.passed: none"));
+    }
+
+    #[test]
+    fn git_status_counts_rename_pairs_and_preserves_unknown() {
+        assert_eq!(count_git_status_records(b""), Some(0));
+        assert_eq!(
+            count_git_status_records(b"R  new\0old\0?? with\nnewline\0"),
+            Some(2)
+        );
+        assert_eq!(count_git_status_records(b"R  new\0"), None);
+        assert_eq!(count_git_status_records(b"?? incomplete"), None);
     }
 
     #[test]

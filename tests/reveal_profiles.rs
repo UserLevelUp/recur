@@ -37,6 +37,14 @@ fn root_help_routes_new_users_to_skill_discovery_and_explicit_loading() {
         .clone();
     let help = String::from_utf8(output).unwrap();
     assert!(
+        help.contains("recur tree --count"),
+        "Start with the condensed naming overview:\n{help}"
+    );
+    assert!(
+        help.contains("recur tree BASE --pre"),
+        "Show the next-level drill-down:\n{help}"
+    );
+    assert!(
         help.contains("recur reveal --type skill"),
         "Root help must expose typed skill discovery without requiring project examples:\n{help}"
     );

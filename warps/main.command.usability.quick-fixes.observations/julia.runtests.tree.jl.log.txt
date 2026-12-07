@@ -1,0 +1,23 @@
+
+============================================================
+  Setting up test environment
+============================================================
+
+============================================================
+  Testing: recur tree
+============================================================
+  -> recur tree UserService -d test_environment
+  ✓ PASS
+  -> recur tree UserService --depth 1 -d test_environment
+  ✓ PASS
+  -> recur tree config --ascii -d test_environment
+  ✗ FAIL
+  -> recur tree UserService --count -d test_environment
+  ✓ PASS
+  -> recur tree ApiController --json -d test_environment
+  ✓ PASS
+Test Summary:  | Pass  Broken  Total  Time
+Selected suite |   16       2     18  0.4s
+OBSERVED_COUNTS={"passed":16,"errors":0,"broken":2,"failed":0}
+
+STDERR:

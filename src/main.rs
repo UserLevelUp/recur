@@ -49,7 +49,7 @@ mod main_command_watch_query_impl;
 )]
 #[command(version)]
 #[command(
-    after_help = "New to this project?\n  recur reveal --type skill    List discoverable project skills\n  recur reveal recur-expert    Show the expert capsule, when available\n\nReveal prints context and references; it does not load or execute skills.\nRead the referenced skill using your agent's supported loader or file reader.\nUse -d ROOT on reveal commands to select the intended project boundary.\n\nA quiet nod to Dennis Ritchie's 1968 thesis on recursive functions and program structure.\n\nHomepage: https://github.com/userlevelup/recur\n\nAdditional commands:\n  recur trace-id --help\n  recur reveal --help\n  recur capability --help\n  recur version --help"
+    after_help = "New to this project?\n  recur tree --count           See root prefixes and file counts\n  recur tree BASE --pre        See the immediate branches under a prefix\n  recur reveal --type skill    List discoverable project skills\n  recur reveal recur-expert    Show the expert capsule, when available\n\nReveal prints context and references; it does not load or execute skills.\nRead the referenced skill using your agent's supported loader or file reader.\nUse -d ROOT to select the intended project boundary.\n\nA quiet nod to Dennis Ritchie's 1968 thesis on recursive functions and program structure.\n\nHomepage: https://github.com/userlevelup/recur\n\nAdditional commands:\n  recur trace-id --help\n  recur reveal --help\n  recur capability --help\n  recur version --help"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -121,6 +121,10 @@ enum Commands {
         #[arg(long)]
         count: bool,
 
+        /// Print one unmodified path per line for pipelines
+        #[arg(long)]
+        paths: bool,
+
         /// Read file paths from stdin instead of searching filesystem
         #[arg(long)]
         stdin: bool,
@@ -165,14 +169,14 @@ enum Commands {
         stdin: bool,
     },
 
-    /// Show recursive hierarchy tree for files
+    /// Show root prefixes or expand a filename hierarchy
     ///
     /// Examples:
     ///   recur tree "LevelController"
     ///   recur tree "ServiceName" --depth 2
     ///   recur tree --pre --count --show-sep
     ///   recur tree main --prefixes --show-dirs
-    ///   git diff --name-only | recur tree "**" --stdin
+    ///   git diff --name-only | recur tree --stdin --count
     Tree {
         /// Base name to expand; omit to list root prefixes (same as --pre)
         base: Option<String>,
@@ -788,13 +792,37 @@ fn main() {
             min_depth,
             max_depth,
             count,
+            paths,
             stdin,
         } => {
             let command_separators = CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
             let separator = command_separators.last().copied().unwrap_or('.');
 
             // Use multi-separator if multiple separators or new flags are present
-            if command_separators.len() > 1 || replace_default.is_some() || show_sep {
+            if paths {
+                let conflict = [
+                    (count, "--count"),
+                    (cli.json, "--json"),
+                    (show_sep, "--show-sep"),
+                    (cli.sep_replace_default.is_some(), "--sep-replace-default"),
+                ]
+                .into_iter()
+                .find(|(used, _)| *used);
+                if let Some((_, flag)) = conflict {
+                    Err(anyhow::anyhow!("--paths cannot be combined with {flag}"))
+                } else {
+                    main_command_files_impl::execute_paths(
+                        &pattern,
+                        &dir,
+                        ext.as_deref(),
+                        ignore_case,
+                        min_depth,
+                        max_depth,
+                        stdin,
+                        &command_separators,
+                    )
+                }
+            } else if command_separators.len() > 1 || replace_default.is_some() || show_sep {
                 main_command_files_impl::execute_with_separators(
                     pattern,
                     dir,

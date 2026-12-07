@@ -1,0 +1,270 @@
+{
+  "blocked": [],
+  "bubble_uuid": "01a24752-ed3d-73b6-93f9-5fe6b97dfb95",
+  "completed_slices": [
+    "file-path-pipe",
+    "first-use-help",
+    "git-snapshot",
+    "settled-warp",
+    "slice-0",
+    "slice-final"
+  ],
+  "conflicts": [],
+  "contract_status": "declared-gates-satisfied",
+  "counts": {
+    "blocked": 0,
+    "conflicting": 0,
+    "covered": 6,
+    "pending": 0,
+    "required": 6,
+    "stale_contract": 0
+  },
+  "covered": [
+    "file-path-pipe",
+    "first-use-help",
+    "git-snapshot",
+    "settled-warp",
+    "slice-0",
+    "slice-final"
+  ],
+  "current_slice": null,
+  "evidence_status": "declared",
+  "gate_evidence": [
+    {
+      "evidence": [
+        {
+          "method": "manual-reference; producer not rerun",
+          "reasons": [],
+          "reference": "warps/main.command.usability.quick-fixes.observations/baseline.json",
+          "status": "declared"
+        }
+      ],
+      "gate": "quick-fixes-baseline",
+      "satisfied": true,
+      "slice_id": "slice-0",
+      "status": "declared"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 61 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "path-pipeline",
+      "satisfied": true,
+      "slice_id": "file-path-pipe",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 61 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "help-orientation",
+      "satisfied": true,
+      "slice_id": "first-use-help",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 61 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "snapshot-git-observation",
+      "satisfied": true,
+      "slice_id": "git-snapshot",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 61 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "settled-warp-projection",
+      "satisfied": true,
+      "slice_id": "settled-warp",
+      "status": "checked"
+    },
+    {
+      "evidence": [
+        {
+          "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+          "reasons": [
+            "scope: 61 explicitly named source files; dirty=true; revision is recorded provenance"
+          ],
+          "reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+          "status": "checked"
+        }
+      ],
+      "gate": "quick-fixes-regressions",
+      "satisfied": true,
+      "slice_id": "slice-final",
+      "status": "checked"
+    }
+  ],
+  "goal": "Make file selections pipe directly into prefix summaries, clarify first-use help and settled Warps, and make Git snapshots report known and unknown state clearly.",
+  "layers": [
+    "file-path-pipe@quick-fixes-verified-v1",
+    "first-use-help@quick-fixes-verified-v1",
+    "git-snapshot@quick-fixes-verified-v1",
+    "settled-warp@quick-fixes-verified-v1",
+    "slice-0@quick-fixes-baseline-v1",
+    "slice-final@quick-fixes-verified-v1"
+  ],
+  "manifest": "warps/main.command.usability.quick-fixes.warp-map.json",
+  "pending": [],
+  "ready_slices": [],
+  "root": "\\\\?\\C:\\src\\recur",
+  "schema": "warp-progress-v1",
+  "slices": [
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.slice-0:v1",
+      "depends_on": [],
+      "evidence_gates": [
+        "quick-fixes-baseline"
+      ],
+      "evidence_mode": "declared",
+      "gate_rules": {},
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-0",
+      "slice_uuid": "01a24752-ed3d-70bc-a5e4-4f726f029fbd",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.file-path-pipe:v1",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "path-pipeline"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "path-pipeline": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "file-path-pipe",
+      "slice_uuid": "01a24754-361f-72a8-856d-a556ef75a61e",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.first-use-help:v1",
+      "depends_on": [
+        "file-path-pipe"
+      ],
+      "evidence_gates": [
+        "help-orientation"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "help-orientation": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "first-use-help",
+      "slice_uuid": "01a24754-361f-72a8-856d-a5572b8584a5",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.git-snapshot:v1",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "snapshot-git-observation"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "snapshot-git-observation": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "git-snapshot",
+      "slice_uuid": "01a24754-361f-72a8-856d-a558f7a97ea3",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.settled-warp:v1",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "settled-warp-projection"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "settled-warp-projection": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "settled-warp",
+      "slice_uuid": "01a24754-361f-72a8-856d-a559e2cc0915",
+      "state": "complete"
+    },
+    {
+      "contract_hash": "contract:main.command.usability.quick-fixes.slice-final:v1",
+      "depends_on": [
+        "file-path-pipe",
+        "first-use-help",
+        "git-snapshot",
+        "settled-warp"
+      ],
+      "evidence_gates": [
+        "quick-fixes-regressions"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "quick-fixes-regressions": {
+          "allow_skipped": false,
+          "kind": "test"
+        }
+      },
+      "intelligence_tick": 0,
+      "ready": false,
+      "slice_id": "slice-final",
+      "slice_uuid": "01a24752-ed3d-730b-8137-b004f157dcaa",
+      "state": "complete"
+    }
+  ],
+  "stale_contract": [],
+  "state": "complete",
+  "warnings": [],
+  "warp_id": "main.command.usability.quick-fixes"
+}

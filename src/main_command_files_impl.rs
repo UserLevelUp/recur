@@ -5,8 +5,10 @@
 use crate::main_command_files_stdin;
 use recur::output::{JsonFormatter, TerminalFormatter};
 use recur::parser::HierarchyPattern;
+use recur::r#trait::read_resolved_paths_from_stdin;
 use recur::search::{FileSearcher, SearchOptions};
-use std::path::PathBuf;
+use std::io::{BufWriter, Write};
+use std::path::{Path, PathBuf};
 use std::process;
 
 pub fn execute(
@@ -43,6 +45,93 @@ pub fn execute(
     )
 }
 
+// defines: main.command.usability.quick_fixes.path_pipeline
+pub fn execute_paths(
+    pattern: &str,
+    dir: &Path,
+    ext: Option<&str>,
+    ignore_case: bool,
+    min_depth: usize,
+    max_depth: Option<usize>,
+    stdin: bool,
+    separators: &[char],
+) -> anyhow::Result<()> {
+    validate_depth(min_depth, max_depth)?;
+    let paths = stdin
+        .then(|| read_resolved_paths_from_stdin(dir))
+        .transpose()?;
+    let input = paths
+        .as_deref()
+        .map_or(FileInput::Directory, FileInput::Paths);
+    let mut files = Vec::new();
+    for &separator in separators {
+        files.extend(find_files_for_separator(
+            pattern,
+            dir,
+            ext,
+            ignore_case,
+            min_depth,
+            max_depth,
+            input,
+            separator,
+        )?);
+    }
+    if files.is_empty() {
+        process::exit(1);
+    }
+    write_paths(files, BufWriter::new(std::io::stdout().lock()))
+}
+
+fn write_paths(mut files: Vec<PathBuf>, mut output: impl Write) -> anyhow::Result<()> {
+    files.sort();
+    files.dedup();
+    // Validate all paths before writing. The existing stdin path reader trims
+    // record boundaries, so some filesystem names cannot make a round trip.
+    let mut lines = Vec::with_capacity(files.len());
+    for path in &files {
+        let text = path
+            .to_str()
+            .ok_or_else(|| anyhow::anyhow!("--paths cannot encode non-UTF-8 path {path:?}"))?;
+        anyhow::ensure!(
+            !text.is_empty() && text.trim() == text && !text.contains(['\r', '\n']),
+            "--paths cannot represent path {path:?} as a single untrimmed line"
+        );
+        lines.push(text);
+    }
+    for line in lines {
+        writeln!(output, "{line}")?;
+    }
+    output.flush()?;
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum FileInput<'a> {
+    Directory,
+    Stdin,
+    Paths(&'a [PathBuf]),
+}
+
+impl FileInput<'_> {
+    fn legacy(stdin: bool) -> Self {
+        if stdin {
+            Self::Stdin
+        } else {
+            Self::Directory
+        }
+    }
+}
+
+fn validate_depth(min_depth: usize, max_depth: Option<usize>) -> anyhow::Result<()> {
+    if let Some(max) = max_depth {
+        anyhow::ensure!(
+            min_depth <= max,
+            "--min-depth ({min_depth}) cannot be greater than --max-depth ({max})"
+        );
+    }
+    Ok(())
+}
+
 /// Execute files command with multiple separators support
 pub fn execute_with_separators(
     pattern: String,
@@ -63,15 +152,7 @@ pub fn execute_with_separators(
     if !json && !atty::is(atty::Stream::Stdout) {
         json = true;
     }
-    if let Some(max) = max_depth {
-        if min_depth > max {
-            anyhow::bail!(
-                "--min-depth ({}) cannot be greater than --max-depth ({})",
-                min_depth,
-                max
-            );
-        }
-    }
+    validate_depth(min_depth, max_depth)?;
 
     // If only one separator, use simple path
     if separators.len() == 1 && replace_default.is_none() && !show_sep {
@@ -103,7 +184,7 @@ pub fn execute_with_separators(
             ignore_case,
             min_depth,
             max_depth,
-            stdin,
+            FileInput::legacy(stdin),
             *sep,
         )?;
 
@@ -176,12 +257,12 @@ pub fn execute_with_separators(
 /// Find files for a specific separator
 fn find_files_for_separator(
     pattern_str: &str,
-    dir: &PathBuf,
+    dir: &Path,
     ext: Option<&str>,
     ignore_case: bool,
     min_depth: usize,
     max_depth: Option<usize>,
-    stdin: bool,
+    input: FileInput<'_>,
     separator: char,
 ) -> anyhow::Result<Vec<PathBuf>> {
     let pattern = HierarchyPattern::parse_with_separator(pattern_str, separator)?;
@@ -191,22 +272,23 @@ fn find_files_for_separator(
         pattern
     };
 
-    let all_files = if stdin {
-        main_command_files_stdin::collect_files_from_stdin(dir, &pattern, ext)?
-    } else {
-        let mut options = SearchOptions {
-            root: dir.clone(),
-            case_insensitive: ignore_case,
-            max_depth,
-            ..Default::default()
-        };
-
-        if let Some(ext_str) = ext {
-            options.extensions = ext_str.split(',').map(|s| s.trim().to_string()).collect();
+    let all_files = match input {
+        FileInput::Stdin => main_command_files_stdin::collect_files_from_stdin(dir, &pattern, ext)?,
+        FileInput::Paths(paths) => {
+            main_command_files_stdin::filter_paths(paths.to_vec(), &pattern, ext)
         }
-
-        let searcher = FileSearcher::new(options);
-        searcher.find(&pattern)
+        FileInput::Directory => {
+            let mut options = SearchOptions {
+                root: dir.to_path_buf(),
+                case_insensitive: ignore_case,
+                max_depth,
+                ..Default::default()
+            };
+            if let Some(ext_str) = ext {
+                options.extensions = ext_str.split(',').map(|s| s.trim().to_string()).collect();
+            }
+            FileSearcher::new(options).find(&pattern)
+        }
     };
 
     Ok(filter_by_min_depth(all_files, &pattern, min_depth))
@@ -225,42 +307,17 @@ fn execute_single_separator(
     json: bool,
     color: bool,
 ) -> anyhow::Result<()> {
-    if let Some(max) = max_depth {
-        if min_depth > max {
-            anyhow::bail!(
-                "--min-depth ({}) cannot be greater than --max-depth ({})",
-                min_depth,
-                max
-            );
-        }
-    }
-
-    let pattern = HierarchyPattern::parse_with_separator(&pattern, separator)?;
-    let pattern = if ignore_case {
-        pattern.case_insensitive()
-    } else {
-        pattern
-    };
-
-    let all_files = if stdin {
-        main_command_files_stdin::collect_files_from_stdin(&dir, &pattern, ext.as_deref())?
-    } else {
-        let mut options = SearchOptions {
-            root: dir,
-            case_insensitive: ignore_case,
-            max_depth,
-            ..Default::default()
-        };
-
-        if let Some(ext_str) = ext.as_deref() {
-            options.extensions = ext_str.split(',').map(|s| s.trim().to_string()).collect();
-        }
-
-        let searcher = FileSearcher::new(options);
-        searcher.find(&pattern)
-    };
-
-    let files = filter_by_min_depth(all_files, &pattern, min_depth);
+    validate_depth(min_depth, max_depth)?;
+    let files = find_files_for_separator(
+        &pattern,
+        &dir,
+        ext.as_deref(),
+        ignore_case,
+        min_depth,
+        max_depth,
+        FileInput::legacy(stdin),
+        separator,
+    )?;
 
     if count_only {
         println!("{} files", files.len());
@@ -347,6 +404,17 @@ fn normalize_path_separator(path: &PathBuf, from_sep: char, to_sep: char) -> Pat
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn path_stream_validates_before_writing_any_records() {
+        for invalid in ["z\nnewline.md", "z.md ", "z\rreturn.md"] {
+            let mut output = Vec::new();
+            let paths = vec![PathBuf::from("a good.md"), PathBuf::from(invalid)];
+            assert!(write_paths(paths, &mut output).is_err());
+            assert!(output.is_empty());
+        }
+    }
+
     use recur::parser::HierarchyPattern;
 
     #[test]

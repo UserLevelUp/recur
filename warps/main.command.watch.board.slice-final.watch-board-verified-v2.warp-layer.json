@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.watch.board",
+  "slice_id": "slice-final",
+  "contract_hash": "contract:main.command.watch.board.slice-final:v1",
+  "attempt_id": "watch-board-verified-v2",
+  "result_state": "accepted",
+  "result_hash": "sha256:fa5cd5d96dafc45f1accc023c80d45d85a3b41453b3ecda64ad3efaf023e1623",
+  "evidence": {
+    "watch-board-integration-tests": [
+      "evidence:warps/main.command.watch.board.integration.evidence.json"
+    ]
+  },
+  "reason": null
+}

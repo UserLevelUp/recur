@@ -1,0 +1,117 @@
+{
+  "argv_observations": [
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--json"
+      ],
+      "baseline_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "candidate_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "bytes": 1166
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--count"
+      ],
+      "baseline_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "candidate_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "bytes": 1166
+    },
+    {
+      "argv": [
+        "tree",
+        "main.**.current.**",
+        "--json"
+      ],
+      "baseline_sha256": "da8f1dc1eb9c3afabf56ba66783fc166db42dc8b41fc250ba17c60e53634c79f",
+      "candidate_sha256": "da8f1dc1eb9c3afabf56ba66783fc166db42dc8b41fc250ba17c60e53634c79f",
+      "bytes": 554
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--depth",
+        "1",
+        "--json"
+      ],
+      "baseline_sha256": "ace0d8e7b942b1baf8a5ac9d2f359fdebedee39aa1c7710b20a812970cc361e4",
+      "candidate_sha256": "ace0d8e7b942b1baf8a5ac9d2f359fdebedee39aa1c7710b20a812970cc361e4",
+      "bytes": 148
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "-d",
+        "src",
+        "--json"
+      ],
+      "baseline_sha256": "f7f25ab18e85cfde2afb63d5b3a0ba6a64b081e80e4085c2336b1590e2bf65d1",
+      "candidate_sha256": "f7f25ab18e85cfde2afb63d5b3a0ba6a64b081e80e4085c2336b1590e2bf65d1",
+      "bytes": 809
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--sep",
+        ".",
+        "--json"
+      ],
+      "baseline_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "candidate_sha256": "381dcbbd0b0e8b23f07db1c356f4449cc24b65d113ae3e8221e3cf22e47d5fdb",
+      "bytes": 1166
+    }
+  ],
+  "checks": [
+    "Legacy comparator SHA-256 matches original binary",
+    "Legacy tree byte equality: tree main --json",
+    "Legacy tree byte equality: tree main --count",
+    "Legacy tree byte equality: tree main.**.current.** --json",
+    "Legacy tree byte equality: tree main --depth 1 --json",
+    "Legacy tree byte equality: tree main -d src --json",
+    "Legacy tree byte equality: tree main --sep . --json",
+    "Worktree, count and branch explicitly unknown outside Git",
+    "Bare, long alias and short alias are byte-identical",
+    "Orientation reports a main majority in docs",
+    "Immediate branches include ancestry, directories and separator provenance",
+    "Real files-to-tree OS pipe exited successfully",
+    "TODO pipeline reports complete coverage and matches direct selected file count",
+    "Distinct terminal complete selection returns a numeric count",
+    "Root help includes first-use prefix and drill-down recipes",
+    "Orientation skill contains explicit root and branch commands",
+    "A settled valid historical slice has no readiness warning"
+  ],
+  "legacy_fixture_files": [
+    "src/main.command.new.current.test.jl",
+    "src/main.command.tree.prefixes.rs",
+    "src/graph.hello.done.rs",
+    "docs/main.command.old.complete.md",
+    "main.start.md"
+  ],
+  "outside_git": {
+    "branch": null,
+    "dirty_count": null,
+    "head": null,
+    "worktree": "unknown"
+  },
+  "selection_counts": {
+    "docs": {
+      "base_files": 0,
+      "invalid_files": 0,
+      "valid_files": 411
+    },
+    "main_files": 376,
+    "todo_current": 10
+  },
+  "executables_sha256": {
+    "C:/src/recur/.recur/evidence-binaries/watch-board-v1/recur.exe": "7c2777868467fd882a3e133d365d9dfc391e48de9804e8b7ca938c9994cdd33f",
+    "C:/src/recur/.recur/evidence-binaries/tree-prefixes-pre-v3/recur.exe": "65acc96d5df4ef1d330e165563a63e68cdd1d01ab660d323d0cf369a50ace1a0",
+    "C:/src/recur/target/release-safe/recur-git.exe": "b2452a2b8253a295de40d7018e86f997a47c7b6256cd12f81d5c36264574a8a2"
+  },
+  "scope": "Observed December 6 against a fixed synthetic tree and the current project docs; previous counts were observations only."
+}

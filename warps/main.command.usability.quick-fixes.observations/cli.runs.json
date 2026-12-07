@@ -1,0 +1,148 @@
+{
+  "schema": "recur-usability-cli-observations-v1",
+  "executables": {
+    "test_recur_sha256": "626f7d0db292612d8d1fbd9ddf54e84a5cfdd04afb4e82a4072262e81790689e",
+    "test_recur_git_sha256": "0d257fb8652bc1b3583ef409187879d216de3eda6ed488998eea72a109c4fb3d",
+    "previous_tree_sha256": "65acc96d5df4ef1d330e165563a63e68cdd1d01ab660d323d0cf369a50ace1a0"
+  },
+  "todo_pipeline": {
+    "argv": [
+      [
+        "files",
+        "**.todo.current",
+        "-d",
+        "docs",
+        "--paths"
+      ],
+      [
+        "tree",
+        "--stdin",
+        "--pre",
+        "--count",
+        "--show-dirs",
+        "--json"
+      ]
+    ],
+    "exit_codes": [
+      0,
+      0
+    ],
+    "counts": {
+      "base_files": 0,
+      "invalid_files": 0,
+      "valid_files": 9
+    },
+    "prefixes": [
+      {
+        "file_count": 9,
+        "has_children": true,
+        "locations": [
+          {
+            "directory": "docs",
+            "file_count": 9,
+            "separators": [
+              {
+                "config_path": "C:/src/recur/.recur/config.toml",
+                "directory": "docs/",
+                "lane": "docs",
+                "origin": "config",
+                "separator": "."
+              }
+            ]
+          }
+        ],
+        "name": "main",
+        "prefix": "main",
+        "segments": [
+          "main"
+        ],
+        "separators": [
+          {
+            "config_path": "C:/src/recur/.recur/config.toml",
+            "directory": "docs/",
+            "lane": "docs",
+            "origin": "config",
+            "separator": "."
+          }
+        ],
+        "share_percent": 100.0
+      }
+    ]
+  },
+  "outside_git_snapshot": {
+    "branch": null,
+    "dirty_count": null,
+    "head": null,
+    "worktree": "unknown"
+  },
+  "bare_tree_aliases_match": true,
+  "settled_warp": {
+    "id": "main.command.trace-id.role-classification",
+    "state": "complete",
+    "counts": {
+      "blocked": 0,
+      "conflicting": 0,
+      "covered": 5,
+      "pending": 0,
+      "required": 5,
+      "stale_contract": 0
+    },
+    "warnings": []
+  },
+  "legacy_tree_byte_comparisons": [
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--count"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main.**.current.**",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--depth",
+        "1",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "-d",
+        "src",
+        "--json"
+      ],
+      "byte_identical": true
+    },
+    {
+      "argv": [
+        "tree",
+        "main",
+        "--sep",
+        ".",
+        "--json"
+      ],
+      "byte_identical": true
+    }
+  ]
+}

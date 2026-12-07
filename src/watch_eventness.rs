@@ -224,6 +224,17 @@ fn validate_scope(root: &Path, relative_dir: &Path) -> Result<PathBuf> {
     Ok(dir)
 }
 
+/// Recover the immutable policy if registration stopped after creating the topic.
+pub fn registered_producer_keywords(root: &Path, topic: &str) -> Result<Option<Vec<String>>> {
+    let dir = state_directory(root, topic, false)?;
+    let path = dir.join("topic.json");
+    state_file(&path)?;
+    if path.try_exists()? {
+        return Ok(Some(load(root, topic)?.1.producer_keywords));
+    }
+    Ok(None)
+}
+
 pub fn create(
     root: &Path,
     topic: &str,
@@ -231,6 +242,20 @@ pub fn create(
     filter: &str,
     eventness_dir: &Path,
     confirm: bool,
+) -> Result<Value> {
+    let roles = resolve_trace_id_policy(&root.canonicalize()?)?.producer_keywords;
+    create_with_roles(root, topic, warp, filter, eventness_dir, confirm, roles)
+}
+
+/// A board freezes the producer vocabulary when it registers each node.
+pub fn create_with_roles(
+    root: &Path,
+    topic: &str,
+    warp: Option<&str>,
+    filter: &str,
+    eventness_dir: &Path,
+    confirm: bool,
+    producer_keywords: Vec<String>,
 ) -> Result<Value> {
     identity(topic)?;
     ensure!(
@@ -257,7 +282,7 @@ pub fn create(
         root: root.clone(),
         eventness_dir: scope.strip_prefix(&root)?.into(),
         filter: filter.into(),
-        producer_keywords: resolve_trace_id_policy(&root)?.producer_keywords,
+        producer_keywords,
         warp: warp.map(str::to_owned),
         warp_uuid,
     };
@@ -703,6 +728,15 @@ pub fn replay(root: &Path, topic: &str, subscriber: &str, sequence: u64) -> Resu
         .find(|tx| tx.sequence == sequence)
         .context("committed batch sequence not found")?;
     Ok(serde_json::to_value(&batch.notifications)?)
+}
+
+/// Read committed delivery IDs under the existing subscriber lock.
+pub fn delivered_ids(root: &Path, topic: &str, subscriber: &str) -> Result<BTreeSet<String>> {
+    let (dir, binding) = load(root, topic)?;
+    let _lock = read_lock(&dir, subscriber)?;
+    let journal = read_journal(&journal_path(&dir, subscriber)?, &binding, subscriber)?;
+    Ok(journal.transactions.into_iter().flat_map(|tx| tx.notifications)
+        .flat_map(|notification| notification.trace_ids).collect())
 }
 
 /// Pure metadata query. Does not acquire locks, register interest or repair tails.

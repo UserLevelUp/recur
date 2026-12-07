@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "start-guide-v1-prefix-inventory-acceptance",
+  "map": "warps/main.command.tree.prefixes.warp-map.json",
+  "warp_id": "main.command.tree.prefixes",
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "slice_id": "prefix-inventory",
+  "contract_hash": "contract:main.command.tree.prefixes.prefix-inventory:v3",
+  "policy_hash": "fnv1a64:b8907400d9d660c3",
+  "layer": "warps/main.command.tree.prefixes.prefix-inventory.prefix-verified-v3.warp-layer.json",
+  "layer_hash": "fnv1a64:9f14772df67c0816",
+  "gate": "prefix-inventory-acceptance",
+  "from_reference": "evidence:warps/main.command.tree.prefixes.verification.evidence.json",
+  "from_hash": "fnv1a64:ea5acd3b9e815861",
+  "to_reference": "evidence:warps/main.command.tree.prefixes.starting-guidance.evidence.json",
+  "to_hash": "fnv1a64:59e4d5e29ae3bb0a",
+  "reason": "Reran the prefix regressions and starting workflow after promoting the repository skill guidance."
+}

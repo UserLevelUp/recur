@@ -17,13 +17,16 @@ pub fn collect_files_from_stdin(
     ext: Option<&str>,
 ) -> anyhow::Result<Vec<PathBuf>> {
     let stdin_paths = read_resolved_paths_from_stdin(root)?;
-    let extensions = ext.map(parse_extensions);
+    Ok(filter_paths(stdin_paths, pattern, ext))
+}
 
-    Ok(FilesStdin::filter_stdin_paths(
-        stdin_paths,
-        pattern,
-        extensions.as_deref(),
-    ))
+pub(crate) fn filter_paths(
+    paths: Vec<PathBuf>,
+    pattern: &HierarchyPattern,
+    ext: Option<&str>,
+) -> Vec<PathBuf> {
+    let extensions = ext.map(parse_extensions);
+    FilesStdin::filter_stdin_paths(paths, pattern, extensions.as_deref())
 }
 
 fn parse_extensions(ext: &str) -> Vec<String> {

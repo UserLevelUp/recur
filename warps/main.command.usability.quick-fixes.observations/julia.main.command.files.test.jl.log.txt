@@ -1,0 +1,35 @@
+
+============================================================
+  Setting up test environment
+============================================================
+
+============================================================
+  Testing: recur files
+============================================================
+  -> recur files UserService.Handlers -d test_environment
+  ✓ PASS
+  -> recur files UserService.* -d test_environment
+  ✓ PASS
+  -> recur files UserService.** -d test_environment
+  ✓ PASS
+  -> recur files UserService.** --min-depth 2 -d test_environment
+  ✗ FAIL (KNOWN ISSUE)
+  -> recur files UserService.** --max-depth 1 -d test_environment
+  ✗ FAIL (KNOWN ISSUE)
+  -> recur files ** --min-depth 1 --max-depth 1 -d test_environment
+  ✗ FAIL (KNOWN ISSUE)
+  -> recur files ** --min-depth 5 --max-depth 2 -d test_environment
+  ✓ PASS
+  -> recur files ** --ext .cs -d test_environment
+  ✓ PASS
+  -> recur files ** --ext .cs,.json -d test_environment
+  ✓ PASS
+  -> recur files UserService.** --count -d test_environment
+  ✓ PASS
+  -> recur files UserService.** --json -d test_environment
+  ✓ PASS
+Test Summary:  | Pass  Broken  Total  Time
+Selected suite |   36       4     40  0.5s
+OBSERVED_COUNTS={"passed":36,"errors":0,"broken":4,"failed":0}
+
+STDERR:

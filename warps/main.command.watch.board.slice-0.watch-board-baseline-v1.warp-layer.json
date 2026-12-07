@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.watch.board",
+  "slice_id": "slice-0",
+  "contract_hash": "contract:main.command.watch.board.slice-0:v1",
+  "attempt_id": "watch-board-baseline-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:b41d2b959ec198cd27c571d9b4f576a1a40c980af48bdbf680ec74698c720d12",
+  "evidence": {
+    "baseline-observed": [
+      "warps/main.command.watch.board.initial.current.md"
+    ]
+  },
+  "reason": null
+}

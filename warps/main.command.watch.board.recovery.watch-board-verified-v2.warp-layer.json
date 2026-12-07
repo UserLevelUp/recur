@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.watch.board",
+  "slice_id": "recovery",
+  "contract_hash": "contract:main.command.watch.board.recovery:v1",
+  "attempt_id": "watch-board-verified-v2",
+  "result_state": "accepted",
+  "result_hash": "sha256:4f17c332f98ddcf7db02d879f92896ca52ae34b49e729f621243450f9b92e544",
+  "evidence": {
+    "restart-reconciliation-tests": [
+      "evidence:warps/main.command.watch.board.conformance.evidence.json"
+    ]
+  },
+  "reason": null
+}

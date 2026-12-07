@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.usability.quick-fixes",
+  "slice_id": "settled-warp",
+  "contract_hash": "contract:main.command.usability.quick-fixes.settled-warp:v1",
+  "attempt_id": "quick-fixes-verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:1978a26d25dd516a5984baa8a5e74665544c225b58a25f3c13f87b7b151bec2a",
+  "evidence": {
+    "settled-warp-projection": [
+      "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json"
+    ]
+  },
+  "reason": null
+}

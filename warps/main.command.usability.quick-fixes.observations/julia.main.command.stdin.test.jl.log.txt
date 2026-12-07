@@ -1,0 +1,75 @@
+
+============================================================
+  Setting up test environment
+============================================================
+
+============================================================
+  Testing: recur files with --stdin
+============================================================
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.Handlers.* --stdin
+  PASS
+  -> <stdin> | recur files Api* --stdin
+  PASS
+  -> <stdin> | recur files **.Handlers.* --stdin
+  PASS
+  -> <stdin> | recur files ** --stdin --ext .cs
+  PASS
+  -> <stdin> | recur files ** --stdin
+  FAIL
+  -> recur files UserService.** -d test_environment
+  -> recur files ** -d test_environment
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin --count
+  PASS
+  -> <stdin> | recur files UserService.** --stdin --json
+  PASS
+  -> <stdin> | recur find class --scope ** --stdin -d test_environment
+  PASS
+  -> <stdin> | recur stats UserService.** --stdin
+  PASS
+  -> <stdin> | recur tree UserService.** --stdin
+  PASS
+  -> <stdin> | recur related UserService.cs --stdin
+  PASS
+  -> <stdin> | recur children UserService --stdin -d test_environment
+  PASS
+  -> <stdin> | recur id UserService --stdin -d test_environment
+  FAIL
+  -> <stdin> | recur callers ValidateEmail --scope ** --stdin -d test_environment
+  PASS
+  -> <stdin> | recur callees ProcessRequest --scope ** --stdin -d test_environment
+  PASS
+  -> <stdin> | recur trace CreateWizard3 --scope ** --stdin -d test_environment
+  PASS
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin --count
+  PASS
+  -> <stdin> | recur files ** --stdin
+  PASS
+  -> <stdin> | recur files **.UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin
+  FAIL
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files **.UserService.** --stdin
+  PASS
+  -> <stdin> | recur files UserService.** --stdin
+  PASS
+  -> <stdin> | recur files File* --stdin
+  PASS
+  -> <stdin> | recur files User* --stdin
+  PASS
+Test Summary:  | Pass  Total  Time
+Selected suite |   80     80  1.1s
+OBSERVED_COUNTS={"passed":80,"errors":0,"broken":0,"failed":0}
+
+STDERR:

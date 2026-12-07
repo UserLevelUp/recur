@@ -1,0 +1,16 @@
+  -> recur warp map demo.release -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\complete --json
+  -> recur warp merge demo.release -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\complete --json
+  -> recur warp status demo.release -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\complete --json
+  -> recur warp merge demo.partial -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\partial --json
+  -> recur warp status demo.partial -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\partial --json
+  -> recur warp show demo.release -d C:\Users\marcn\AppData\Local\Temp\jl_gpvuHX --json
+  -> recur warp show demo.release -d C:\Users\marcn\AppData\Local\Temp\jl_gpvuHX --json
+  -> recur warp show test.pending -d C:\Users\marcn\AppData\Local\Temp\jl_gpvuHX\pending --json
+  -> recur warp show test.pending -d C:\Users\marcn\AppData\Local\Temp\jl_gpvuHX\pending --json
+  -> recur warp merge demo.explosion -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\exploded --json
+  -> recur warp status demo.explosion -d C:\src\recur\julia-tests\fixtures\warp-bubble-v1\exploded --json
+Test Summary:  | Pass  Total  Time
+Selected suite |   49     49  1.4s
+OBSERVED_COUNTS={"passed":49,"errors":0,"broken":0,"failed":0}
+
+STDERR:

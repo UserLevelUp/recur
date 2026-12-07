@@ -1,0 +1,18 @@
+
+============================================================
+  Testing: recur-git checkpoint lane coverage
+============================================================
+  -> recur-git checkpoint --snapshot
+  -> recur-git checkpoint --snapshot --json
+  -> recur-git checkpoint --snapshot --json
+  -> recur-git checkpoint --snapshot --json
+  -> recur-git checkpoint --snapshot
+  -> recur-git checkpoint --snapshot --json --run-tests
+  -> recur-git checkpoint --snapshot --json --run-julia-tests
+  -> recur-git checkpoint --snapshot --json --emit-parallel
+  -> recur-git checkpoint --snapshot --json --append-parallel
+Test Summary:  | Pass  Total  Time
+Selected suite |   31     31  1.5s
+OBSERVED_COUNTS={"passed":31,"errors":0,"broken":0,"failed":0}
+
+STDERR:

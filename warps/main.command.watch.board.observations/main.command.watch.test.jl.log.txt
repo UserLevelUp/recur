@@ -1,0 +1,14 @@
+
+============================================================
+  Testing: recur watch query
+============================================================
+  -> recur watch --help -d test_environment
+  -> recur watch explain -d test_environment
+  -> recur watch -d C:\Users\marcn\AppData\Local\Temp\jl_IDqRcj
+  -> recur watch -d C:\Users\marcn\AppData\Local\Temp\jl_bzQng0
+  -> recur watch list --filter **.active -d C:\Users\marcn\AppData\Local\Temp\jl_bzQng0
+  -> recur watch list --filter **.stale -d C:\Users\marcn\AppData\Local\Temp\jl_bzQng0
+  -> recur --json watch status docs-monkey -d C:\Users\marcn\AppData\Local\Temp\jl_bzQng0
+  -> recur watch status missing-watch -d C:\Users\marcn\AppData\Local\Temp\jl_LMgriM
+Test Summary:             | Pass  Total  Time
+recur watch query command |   28     28  0.3s

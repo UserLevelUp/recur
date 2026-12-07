@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "watch-board-v1-prefix-guidance-sync",
+  "map": "warps/main.command.tree.prefixes.warp-map.json",
+  "warp_id": "main.command.tree.prefixes",
+  "bubble_uuid": "01a24716-fc10-76d7-b4ad-db88c226bb63",
+  "slice_id": "slice-final",
+  "contract_hash": "contract:main.command.tree.prefixes.slice-final:v3",
+  "policy_hash": "fnv1a64:60e9598a7719dc8a",
+  "layer": "warps/main.command.tree.prefixes.slice-final.prefix-verified-v3.warp-layer.json",
+  "layer_hash": "fnv1a64:287f59008241fcb7",
+  "gate": "prefix-guidance-sync",
+  "from_reference": "evidence:warps/main.command.tree.prefixes.path-pipeline-recheck.evidence.json",
+  "from_hash": "fnv1a64:b4760ccf01631f13",
+  "to_reference": "evidence:warps/main.command.tree.prefixes.watch-board-recheck.evidence.json",
+  "to_hash": "fnv1a64:b9151d8ac691d295",
+  "reason": "Rechecked the unchanged contract after Watch board Julia registration and Git attribute changes. See the current focused suites, Rust run and byte-for-byte CLI comparisons."
+}

@@ -5,6 +5,27 @@ description: Inspect or implement the Recur CLI and Warp workflows. Use for Recu
 
 # Recur expert
 
+## Important for starting: map the project with `recur tree`
+
+When orienting in a project or resuming broad work, start at the project's root
+with `recur tree` (equivalent to `recur tree --pre` or `--prefixes`). Add
+`-d ROOT --count` to name the scope and see which root prefixes dominate by
+file count and share. Discover the actual prefixes before choosing a branch.
+Use `recur tree BASE --pre -d ROOT` to see immediate branches at any depth, or
+`recur tree BASE -d ROOT` when you need the full recursive tree.
+
+Add `--show-dirs` for folder groups and `--show-sep` for the effective parsing
+separators and their sources. Use `--json` for full segment arrays and check
+`coverage.complete` before summarizing the scope. If the binary lacks `--pre`
+in `recur tree --help`, use `recur tree BASE -d ROOT --json` with a known base
+and read its immediate children.
+
+Once a branch is selected, use its Reveal capsule, Eventness files and trace
+IDs to find recorded state and evidence. Filename counts describe organization.
+To focus on a terminal segment such as `complete`, use
+`recur files '**.complete' -d ROOT --count` with the lane's separator. Query a
+distinct ending such as `completed` separately when relevant.
+
 Root `recur --help` exposes the first-use route: list with
 `recur reveal --type skill`, then show `recur reveal recur-expert`. In this
 repository, `recur reveal recur-expert -d docs` selects the capsule in `docs`.
@@ -52,15 +73,8 @@ when wider discovery is needed.
 For a birdâ€™s-eye view, give a compact list of branches with one useful path or
 next query per branch. Expand the branch relevant to the task.
 
-1. **Map the area.** Run `recur tree` (same root view as `--pre`), or add `--count -d ROOT` for file shares,
-   then `recur tree BASE --pre -d ROOT` for immediate children. Add `--show-dirs`
-   and `--show-sep` for folder groups and effective separator origins. Inspect
-   full segment arrays, scope and incomplete-coverage diagnostics in JSON.
-   Counts describe selected filenames, not acceptance. Use `files '**.complete'`
-   (or a separately selected `completed` ending) and stdin for a focused inventory;
-   select with compatible lane separators. Older binaries need ordinary
-   `recur tree BASE --json` plus a child projection. Include `recur lang -d ROOT`
-   when formal sources matter.
+1. **Map the area.** Use the starting prefix workflow above. Include
+   `recur lang -d ROOT` when formal sources matter.
 2. **Read recorded attention.** Use `recur reveal LANE -d ROOT` for the capsule
    and its `pull.first` / `pull.then` pointers. Narrow `-d` to the capsuleâ€™s
    directory when discovery is ambiguous. Use `recur files` for configured

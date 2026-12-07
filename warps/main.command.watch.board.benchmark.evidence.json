@@ -1,0 +1,38 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "benchmark verification for main.command.watch.board",
+  "project": "recur",
+  "configuration": "Retained release-safe Windows CLI, board-specific tests and declared inputs",
+  "platform": "win32",
+  "executed_at_unix": 1796578862,
+  "result_artifact": "warps/main.command.watch.board.observations/benchmark.verified-v2.result.json",
+  "result_fingerprint": "fnv1a64:0d98e0004e7e46ef",
+  "source": {
+    "revision": "705549263328b2fb6ee3dfa33df6c559c6320c61",
+    "dirty": true,
+    "files": {
+      ".gitattributes": "fnv1a64:3cc3fee1f1f3a453",
+      ".recur/evidence-binaries/watch-board-v2/recur-watch.exe": "fnv1a64:02f4fb4aef8357e3",
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "src/lib.rs": "fnv1a64:0d25ae45b95b068e",
+      "src/parser.rs": "fnv1a64:876c201f8c3f8479",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/recur_watch_main.rs": "fnv1a64:5f03f487f21aaa80",
+      "src/trait/trace_id.rs": "fnv1a64:79a0ffe7b7a908a8",
+      "src/uuid7.rs": "fnv1a64:4f1f4ebd00f06bc6",
+      "src/watch_board.rs": "fnv1a64:7068bd6330853867",
+      "src/watch_board_events.rs": "fnv1a64:4a55d1d2dc788e26",
+      "src/watch_eventness.rs": "fnv1a64:569acdea64aeba73",
+      "warps/main.command.watch.board.contract.md": "fnv1a64:c168325bdd46c9aa",
+      "warps/main.command.watch.board.observations/benchmark.verify-v2.log.txt": "fnv1a64:bed32da62acc0cc1",
+      "warps/main.command.watch.board.observations/benchmark.verify-v2.result.json": "fnv1a64:0d98e0004e7e46ef",
+      "warps/main.command.watch.board.observations/fanout.verified-v2.json": "fnv1a64:d9948566698deaed",
+      "warps/main.command.watch.board.observations/transport.verified-v2.json": "fnv1a64:4a99dbb756d9e0e5",
+      "warps/watch-board/benchmark.py": "fnv1a64:99dde8769770440e",
+      "warps/watch-board/fanout.py": "fnv1a64:62c5da9a8bc0bf25",
+      "warps/watch-board/verify_benchmark.py": "fnv1a64:73991fa6142fd987"
+    }
+  }
+}

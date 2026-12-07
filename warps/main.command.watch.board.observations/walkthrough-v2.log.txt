@@ -1,0 +1,15 @@
+{"confirmed":true,"id":"watch.b01a24c72aa3175419c1c56e3f3883d49","label":"Design review","nodes":{"root":{"inbox":"nodes\\root\\inbox","parent":null,"producer_keywords":["publish","send","emit","enqueue"],"producer_role":"publish","topic":"watch.b01a24c72aa3175419c1c56e3f3883d49.root.inbox"}},"root":"\\\\?\\C:\\Users\\marcn\\AppData\\Local\\Temp\\06e4a904-48a7-4ef5-997c-46ad979a19ce","warp":null}
+{"confirmed":true,"inbox":"nodes\\root\\engineering\\inbox","node":"root.engineering","parent":"root","topic":"watch.b01a24c72aa3175419c1c56e3f3883d49.root.engineering.inbox"}
+./
+e01a24c72aa6e7327a299cc63e87a14c2.md
+[{"trace_ids":["watch.b01a24c72aa3175419c1c56e3f3883d49.root.inbox.e01a24c72aa9f7a28a1e5abb2c66320a6"]}]
+{"confirmed":true,"decision":"accepted","path":"reviews\\e01a24c72aa9f7a28a1e5abb2c66320a6.md","result":"watch.b01a24c72aa3175419c1c56e3f3883d49.root.inbox.e01a24c72aa9f7a28a1e5abb2c66320a6","trace_id":"watch.b01a24c72aa3175419c1c56e3f3883d49.reviews.e01a24c72aa9f7a28a1e5abb2c66320a6"}
+Design review  watch.b01a24c72aa3175419c1c56e3f3883d49
+  root  nodes\root\inbox
+  root.engineering  nodes\root\engineering\inbox
+1 assignment(s)
+  [accepted] root -> root.engineering  feasibility (attempt 1)
+    assignment  watch.b01a24c72aa3175419c1c56e3f3883d49.root.engineering.inbox.e01a24c72aa6e7327a299cc63e87a14c2
+    result  watch.b01a24c72aa3175419c1c56e3f3883d49.root.inbox.e01a24c72aa9f7a28a1e5abb2c66320a6
+    review  watch.b01a24c72aa3175419c1c56e3f3883d49.reviews.e01a24c72aa9f7a28a1e5abb2c66320a6
+    reason  First-sync constraint is recorded in the design.

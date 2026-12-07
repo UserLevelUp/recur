@@ -1,0 +1,5 @@
+Test Summary:  | Pass  Total  Time
+Selected suite |   74     74  5.8s
+OBSERVED_COUNTS={"passed":74,"errors":0,"broken":0,"failed":0}
+
+STDERR:

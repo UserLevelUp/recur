@@ -154,3 +154,20 @@
 /julia-tests/runtests.tree.jl text eol=crlf
 /julia-tests/main.command.tree.wildcard-current.test.jl text eol=crlf
 /docs/main.command.tree.readme.md text eol=crlf
+# Preserve the quick-fix verification inputs on checkout.
+/tests/files_paths.rs text eol=lf
+/docs/main.command.files.readme.md text eol=crlf
+/docs/main.recur-git.artifact.md text eol=crlf
+/julia-tests/main.command.pipeline.compatibility.test.jl text eol=crlf
+/julia-tests/main.recur-git.checkpoint.lanes.test.jl text eol=crlf
+/julia-tests/main.command.files.test.jl text eol=crlf
+/julia-tests/main.command.stdin.test.jl text eol=crlf
+/julia-tests/runtests.files.jl text eol=crlf
+/julia-tests/runtests.stdin.jl text eol=crlf
+/julia-tests/fixtures/warp-bubble-v1/** text eol=crlf
+# Watch board conformance inputs.
+/src/uuid7.rs text eol=lf
+/src/watch_board.rs text eol=lf
+/src/watch_board_events.rs text eol=lf
+/julia-tests/main.command.watch.board.test.jl text eol=lf
+/docs/main.command.watch.board.readme.md text eol=lf

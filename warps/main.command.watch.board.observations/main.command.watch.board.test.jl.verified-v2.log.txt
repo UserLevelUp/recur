@@ -1,0 +1,13 @@
+  -> recur trace-id watch.b01a24c6fefc6717cb52bbd88ef830ba8.root.manager.inbox.e01a24c6ff08f736f9059bd1f7df67cca -d C:\Users\marcn\AppData\Local\Temp\jl_tVZSoD\b\nodes\root\manager\inbox --json
+  -> recur trace-id watch.b01a24c6fef577ff58244e4950b9cb0ea.root.manager.worker.inbox.e01a24c6ff22b75a38a21fc2c336d31b6 -d C:\Users\marcn\AppData\Local\Temp\jl_tVZSoD\a\nodes\root\manager\worker\inbox --json
+  -> recur trace-id watch.b01a24c6fef577ff58244e4950b9cb0ea.root.manager.inbox.e01a24c6ff2ee7b96afb3ddde4899fcde -d C:\Users\marcn\AppData\Local\Temp\jl_tVZSoD\a\nodes\root\manager\inbox --json
+  -> recur trace-id watch.b01a24c70058a7aae8d0911052048f9b5.root.inbox.e01a24c70069b7c5789bb6117ccacc9e2 -d C:\Users\marcn\AppData\Local\Temp\jl_fyCI0y\nodes\root\inbox --json
+  -> recur trace-id watch.b01a24c70058a7aae8d0911052048f9b5.reviews.e01a24c70069b7c5789bb6117ccacc9e2 -d C:\Users\marcn\AppData\Local\Temp\jl_fyCI0y\reviews --json
+  -> recur watch topics -d C:\Users\marcn\AppData\Local\Temp\jl_fyCI0y --json
+Test Summary:                 | Pass  Total   Time
+Watch board CLI               |  151    151  12.5s
+  Board identity and setup    |   27     27   1.8s
+  Routing and isolation       |   38     38   3.6s
+  Recovery and review         |   23     23   2.3s
+  Operator inspection         |   18     18   1.4s
+  Interrupted board processes |   45     45   3.4s

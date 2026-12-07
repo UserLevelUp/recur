@@ -1,0 +1,191 @@
+{
+  "schema": "recur-usability-quick-fixes-baseline-v1",
+  "date": "2026-12-05",
+  "source_revision": "705549263328b2fb6ee3dfa33df6c559c6320c61",
+  "binary_scope": "Local release-safe binaries. SHA-256 identifies their inputs to the probes.",
+  "executables": {
+    "recur": {
+      "path": "target/release-safe/recur.exe",
+      "sha256": "cac24f414ca35c44b11bd3e742b78dab7033e4b120a9cb2e811b0434d055fba4"
+    },
+    "recur-git": {
+      "path": "target/release-safe/recur-git.exe",
+      "sha256": "f74b33bcf20233ab1f824472f9455f9e571869e4a254b4deac4725964ef329cc"
+    }
+  },
+  "file_fixture": {
+    "planning space/main.release.todo.current.md": "active todo",
+    "planning space/main.release.complete.md": "completed",
+    "planning space/main.release.completed.md": "separate ending",
+    "support/main.cleanup.todo.md": "plain todo",
+    "support/graph.capacity.todo.current.md": "another active todo",
+    "support/graph.caf\u00e9.todo.current.md": "unicode name",
+    "support/graph.capacity.notodo.md": "lookalike"
+  },
+  "settled_warp_fixture": "julia-tests/fixtures/warp-bubble-v1/complete",
+  "observations": {
+    "paths_flag_missing": {
+      "tool": "recur",
+      "argv": [
+        "files",
+        "**.todo.current",
+        "--paths"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--paths' found\n\n  tip: to pass '--paths' as a value, use '-- --paths'\n\nUsage: recur.exe files <PATTERN>\n\nFor more information, try '--help'.\n"
+    },
+    "current_piped_files_format": {
+      "tool": "recur",
+      "argv": [
+        "files",
+        "**.todo.current"
+      ],
+      "exit": 0,
+      "stdout": "[\n  \".\\\\planning space\\\\main.release.todo.current.md\",\n  \".\\\\support\\\\graph.caf\u00e9.todo.current.md\",\n  \".\\\\support\\\\graph.capacity.todo.current.md\"\n]\n",
+      "stderr": ""
+    },
+    "piped_json_as_paths": {
+      "tool": "recur",
+      "argv": [
+        "tree",
+        "--stdin",
+        "--pre",
+        "--count",
+        "--show-dirs",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"base\": null,\n  \"base_segments\": [],\n  \"counts\": {\n    \"base_files\": 0,\n    \"invalid_files\": 0,\n    \"valid_files\": 0\n  },\n  \"coverage\": {\n    \"complete\": false,\n    \"input\": \"stdin\",\n    \"overlapping_rows\": false\n  },\n  \"diagnostics\": [\n    {\n      \"code\": \"input_unavailable\",\n      \"path\": \"[\"\n    },\n    {\n      \"code\": \"input_unavailable\",\n      \"path\": \"\\\".//planning space//main.release.todo.current.md\\\",\"\n    },\n    {\n      \"code\": \"input_unavailable\",\n      \"path\": \"\\\".//support//graph.caf\u00e9.todo.current.md\\\",\"\n    },\n    {\n      \"code\": \"input_unavailable\",\n      \"path\": \"\\\".//support//graph.capacity.todo.current.md\\\"\"\n    },\n    {\n      \"code\": \"input_unavailable\",\n      \"path\": \"]\"\n    }\n  ],\n  \"display_separator\": \".\",\n  \"max_depth\": null,\n  \"prefixes\": [],\n  \"query_separator\": \".\",\n  \"root\": \"C:/Users/marcn/AppData/Local/Temp/recur-usability-baseline-68oij3as\",\n  \"schema\": \"recur-tree-prefixes-v1\"\n}\n",
+      "stderr": ""
+    },
+    "one_path_per_line_control": {
+      "tool": "recur",
+      "argv": [
+        "tree",
+        "--stdin",
+        "--pre",
+        "--count",
+        "--show-dirs",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"base\": null,\n  \"base_segments\": [],\n  \"counts\": {\n    \"base_files\": 0,\n    \"invalid_files\": 0,\n    \"valid_files\": 3\n  },\n  \"coverage\": {\n    \"complete\": true,\n    \"input\": \"stdin\",\n    \"overlapping_rows\": false\n  },\n  \"diagnostics\": [],\n  \"display_separator\": \".\",\n  \"max_depth\": null,\n  \"prefixes\": [\n    {\n      \"file_count\": 2,\n      \"has_children\": true,\n      \"locations\": [\n        {\n          \"directory\": \"support\",\n          \"file_count\": 2,\n          \"separators\": [\n            {\n              \"config_path\": null,\n              \"lane\": null,\n              \"origin\": \"default\",\n              \"separator\": \".\"\n            }\n          ]\n        }\n      ],\n      \"name\": \"graph\",\n      \"prefix\": \"graph\",\n      \"segments\": [\n        \"graph\"\n      ],\n      \"separators\": [\n        {\n          \"config_path\": null,\n          \"lane\": null,\n          \"origin\": \"default\",\n          \"separator\": \".\"\n        }\n      ],\n      \"share_percent\": 66.66666666666667\n    },\n    {\n      \"file_count\": 1,\n      \"has_children\": true,\n      \"locations\": [\n        {\n          \"directory\": \"planning space\",\n          \"file_count\": 1,\n          \"separators\": [\n            {\n              \"config_path\": null,\n              \"lane\": null,\n              \"origin\": \"default\",\n              \"separator\": \".\"\n            }\n          ]\n        }\n      ],\n      \"name\": \"main\",\n      \"prefix\": \"main\",\n      \"segments\": [\n        \"main\"\n      ],\n      \"separators\": [\n        {\n          \"config_path\": null,\n          \"lane\": null,\n          \"origin\": \"default\",\n          \"separator\": \".\"\n        }\n      ],\n      \"share_percent\": 33.333333333333336\n    }\n  ],\n  \"query_separator\": \".\",\n  \"root\": \"C:/Users/marcn/AppData/Local/Temp/recur-usability-baseline-68oij3as\",\n  \"schema\": \"recur-tree-prefixes-v1\"\n}\n",
+      "stderr": ""
+    },
+    "todo_family": {
+      "tool": "recur",
+      "argv": [
+        "files",
+        "**.todo.**",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "[\n  \".\\\\planning space\\\\main.release.todo.current.md\",\n  \".\\\\support\\\\graph.caf\u00e9.todo.current.md\",\n  \".\\\\support\\\\graph.capacity.todo.current.md\",\n  \".\\\\support\\\\main.cleanup.todo.md\"\n]\n",
+      "stderr": ""
+    },
+    "complete": {
+      "tool": "recur",
+      "argv": [
+        "files",
+        "**.complete",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "[\n  \".\\\\planning space\\\\main.release.complete.md\"\n]\n",
+      "stderr": ""
+    },
+    "completed": {
+      "tool": "recur",
+      "argv": [
+        "files",
+        "**.completed",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "[\n  \".\\\\planning space\\\\main.release.completed.md\"\n]\n",
+      "stderr": ""
+    },
+    "root_help": {
+      "tool": "recur",
+      "argv": [
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "  tree         Show recursive hierarchy tree for files\n  reveal       Reveal lane-local rehydration capsules (`*.recur.md`)\nNew to this project?\n  recur reveal --type skill    List discoverable project skills\n  recur reveal recur-expert    Show the expert capsule, when available\nUse -d ROOT on reveal commands to select the intended project boundary.\n  recur reveal --help",
+      "stderr": ""
+    },
+    "wildcard_tree_help_example": {
+      "tool": "recur",
+      "argv": [
+        "tree",
+        "**",
+        "--stdin",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\n  \"name\": \"**\",\n  \"children\": [],\n  \"path\": null\n}\n",
+      "stderr": ""
+    },
+    "snapshot_outside_git": {
+      "tool": "recur-git",
+      "argv": [
+        "checkpoint",
+        "--snapshot"
+      ],
+      "exit": 0,
+      "stdout": "\n== Checkpoint Snapshot ==\ngit.branch: unknown\ngit.head: unknown\ngit.worktree: clean\nlane.state.docs.current: none\nlane.state.src.current: none\nlane.state.tests.passed: none\nlane.state.tests.failed: none\nlane.separator.docs: .\nlane.separator.src: _\n",
+      "stderr": ""
+    },
+    "snapshot_json_missing": {
+      "tool": "recur-git",
+      "argv": [
+        "checkpoint",
+        "--snapshot",
+        "--json"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "error: unexpected argument '--json' found\n\nUsage: recur-git.exe checkpoint --snapshot\n\nFor more information, try '--help'.\n"
+    },
+    "snapshot_git_dirty_control": {
+      "tool": "recur-git",
+      "argv": [
+        "checkpoint",
+        "--snapshot"
+      ],
+      "exit": 0,
+      "stdout": "\n== Checkpoint Snapshot ==\ngit.branch: unknown\ngit.head: unknown\ngit.worktree: dirty=1\nlane.state.docs.current: none\nlane.state.src.current: none\nlane.state.tests.passed: none\nlane.state.tests.failed: none\nlane.separator.docs: .\nlane.separator.src: _\n",
+      "stderr": ""
+    },
+    "settled_declared_slice": {
+      "tool": "recur",
+      "argv": [
+        "warp",
+        "show",
+        "demo.release",
+        "-d",
+        ".",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"state\": \"complete\", \"counts\": {\"blocked\": 0, \"conflicting\": 0, \"covered\": 3, \"pending\": 0, \"required\": 3, \"stale_contract\": 0}, \"warnings\": [\"Declared current_slice 'alpha' is no longer ready; selection not inferred.\"], \"current_slice\": null}",
+      "stderr": ""
+    },
+    "invalid_declared_slice": {
+      "tool": "recur",
+      "argv": [
+        "warp",
+        "show",
+        "demo.release",
+        "-d",
+        ".",
+        "--json"
+      ],
+      "exit": 0,
+      "stdout": "{\"state\": \"complete\", \"counts\": {\"blocked\": 0, \"conflicting\": 0, \"covered\": 3, \"pending\": 0, \"required\": 3, \"stale_contract\": 0}, \"warnings\": [\"Declared current_slice 'absent' is no longer ready; selection not inferred.\"], \"current_slice\": null}",
+      "stderr": ""
+    }
+  },
+  "status": "Current behavior and controls observed. Implementation acceptance pending."
+}

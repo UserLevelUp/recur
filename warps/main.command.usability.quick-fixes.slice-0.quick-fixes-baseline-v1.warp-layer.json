@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.usability.quick-fixes",
+  "slice_id": "slice-0",
+  "contract_hash": "contract:main.command.usability.quick-fixes.slice-0:v1",
+  "attempt_id": "quick-fixes-baseline-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:efe8c5ea6b3ccad8de540fe36649aed2e3af3709c443f4227ccafa11c94448ac",
+  "evidence": {
+    "quick-fixes-baseline": [
+      "warps/main.command.usability.quick-fixes.observations/baseline.json"
+    ]
+  },
+  "reason": null
+}

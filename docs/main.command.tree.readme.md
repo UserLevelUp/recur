@@ -56,20 +56,19 @@ Use `-d` or selected stdin paths to choose the area you mean. Directory-depth
 limits also apply to prefix stdin paths relative to the selected root. Paths must
 remain within that root; aliases to the same canonical file path count once.
 
-To count exact final hierarchy segments before the final extension:
+To count exact final hierarchy segments before the final extension, or see
+where matching files cluster:
 
 ```powershell
 recur files '**.complete' -d docs --sep . --count
-$paths = @(
-    recur files '**.complete' -d docs --sep . --json | ConvertFrom-Json
-    recur files '**.completed' -d docs --sep . --json | ConvertFrom-Json
-)
-$paths | Sort-Object -Unique |
+recur files '**.complete' -d docs --sep . --paths |
     recur tree --pre --stdin --sep . --count --show-dirs --show-sep
+recur files '**.todo.**' -d docs --sep . --paths |
+    recur tree --pre --stdin --sep . --count --show-dirs
 ```
 
-Run the final command at the project root so returned `docs/...` paths resolve
-once. `complete` and `completed` are separate literals; `incomplete` and
+Run both stages at the project root so returned `docs/...` paths resolve once.
+`complete` and `completed` are separate literals. `incomplete` and
 `task.complete.notes.md` do not match the exact `**.complete` ending. For mixed
 lanes, select with each lane's separator (e.g. `**_completed` under underscore
 source) before unioning. These are filename queries; configured Eventness

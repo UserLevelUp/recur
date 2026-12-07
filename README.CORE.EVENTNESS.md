@@ -136,6 +136,13 @@ Typical loop:
 
 This is why eventness works well with humans and LLMs: the repo stores both the current state and the next useful queries.
 
+### Capture recurring workarounds
+
+When a task reveals a missing answer, record the question, the workaround and
+the evidence under its capability's trace ID. Repeated observations can make a
+future change worth prioritizing. The [Eventness suggestion workflow](docs/main.recur.eventness.suggestion.todo.current.md)
+uses the prefix view as the first case and shows how to find open suggestions.
+
 ### 3) Collapse
 
 Once the interest has paid off, collapse the expanded state:

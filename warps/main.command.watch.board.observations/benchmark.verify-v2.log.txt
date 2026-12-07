@@ -1,0 +1,20 @@
+test_complete_matrix_with_known_outputs (__main__.BenchmarkEvidence.test_complete_matrix_with_known_outputs) ... ok
+test_fixture_fingerprint (__main__.BenchmarkEvidence.test_fixture_fingerprint) ... ok
+test_reject_censored_run (__main__.BenchmarkEvidence.test_reject_censored_run) ... ok
+test_reject_duplicate_cell (__main__.BenchmarkEvidence.test_reject_duplicate_cell) ... ok
+test_reject_duplicate_execution (__main__.BenchmarkEvidence.test_reject_duplicate_execution) ... ok
+test_reject_incomplete_measurements (__main__.BenchmarkEvidence.test_reject_incomplete_measurements) ... ok
+test_reject_missing_cell (__main__.BenchmarkEvidence.test_reject_missing_cell) ... ok
+test_reject_unequal_inputs (__main__.BenchmarkEvidence.test_reject_unequal_inputs) ... ok
+test_reject_wrong_answer (__main__.BenchmarkEvidence.test_reject_wrong_answer) ... ok
+test_require_restart (__main__.BenchmarkEvidence.test_require_restart) ... ok
+test_statistics_recomputed_from_raw_samples (__main__.BenchmarkEvidence.test_statistics_recomputed_from_raw_samples) ... ok
+test_watch_fingerprint (__main__.BenchmarkEvidence.test_watch_fingerprint) ... ok
+test_fanout_and_workload_fingerprints (__main__.BoardFanoutEvidence.test_fanout_and_workload_fingerprints) ... ok
+test_independent_boards_and_repetitions (__main__.BoardFanoutEvidence.test_independent_boards_and_repetitions) ... ok
+test_specialists_and_reviewed_results (__main__.BoardFanoutEvidence.test_specialists_and_reviewed_results) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.019s
+
+OK

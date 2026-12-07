@@ -1,0 +1,4 @@
+  -> recur watch topics -d C:\Users\marcn\AppData\Local\Temp\jl_CmIBYg --json
+  -> recur watch topics -d C:\Users\marcn\AppData\Local\Temp\jl_CmIBYg --json
+Test Summary:                           | Pass  Total  Time
+Native Eventness Watch core integration |   25     25  0.8s

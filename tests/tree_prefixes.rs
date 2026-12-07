@@ -267,6 +267,33 @@ fn depth_scope_diagnostics_and_piped_output() {
 }
 
 #[test]
+fn changed_path_example_in_help_uses_the_root_inventory() {
+    let dir = fixture();
+    let help = Command::new(env!("CARGO_BIN_EXE_recur"))
+        .args(["tree", "--help"])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let help = String::from_utf8(help).unwrap();
+    assert!(help.contains("git diff --name-only | recur tree --stdin --count"));
+    assert!(!help.contains("recur tree \"**\" --stdin"));
+    let output = Command::new(env!("CARGO_BIN_EXE_recur"))
+        .current_dir(dir.path())
+        .args(["tree", "--stdin", "--count"])
+        .write_stdin("main.command.tree.readme.md\n")
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let result: Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(result["coverage"]["complete"], true);
+    assert_eq!(row(&result, "main")["file_count"], 1);
+}
+
+#[test]
 fn ending_selection_roundtrip_and_no_query_writes() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();

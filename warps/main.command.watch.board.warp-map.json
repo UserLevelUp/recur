@@ -1,0 +1,160 @@
+{
+  "bubble_uuid": "01a2477d-acf4-7d64-82cc-83e71c5d4bcb",
+  "current_slice": null,
+  "goal": "Recoverable, inspectable asynchronous coordination scoped to one Watch board",
+  "intelligence_baseline": "host-current",
+  "invariants": [
+    "The companion owns opt-in board identity and routing; core queries remain read-only.",
+    "One persisted trace prefix and root per run; each tree node has a dedicated inbox.",
+    "Watch carries trace IDs; Eventness preserves the exact assignment, attempt, result, and review.",
+    "Delivery, processing, and acceptance are distinct; an unresolved effect remains visible.",
+    "Lang and Warp binding are optional; demo suites run only for an explicitly selected demo.",
+    "The original final prediction and initial observation are preserved beside any observed outcome."
+  ],
+  "required_slices": [
+    {
+      "contract_hash": "contract:main.command.watch.board.slice-0:v1",
+      "depends_on": [],
+      "evidence_gates": [
+        "baseline-observed"
+      ],
+      "evidence_mode": "declared",
+      "intelligence_tick": 0,
+      "slice_id": "slice-0",
+      "slice_uuid": "01a2477d-acf4-7900-9947-303803b4faa4"
+    },
+    {
+      "slice_id": "identity",
+      "slice_uuid": "01a2477e-a80f-7437-8282-4882e1395f1e",
+      "contract_hash": "contract:main.command.watch.board.identity:v1",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "board-identity-tests"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "board-identity-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      },
+      "intelligence_tick": 0
+    },
+    {
+      "slice_id": "routing",
+      "slice_uuid": "01a2477e-a80f-7437-8282-4883fe850dbf",
+      "contract_hash": "contract:main.command.watch.board.routing:v1",
+      "depends_on": [
+        "identity"
+      ],
+      "evidence_gates": [
+        "hierarchical-routing-tests"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "hierarchical-routing-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      },
+      "intelligence_tick": 0
+    },
+    {
+      "slice_id": "recovery",
+      "slice_uuid": "01a2477e-a80f-7437-8282-48848f04811a",
+      "contract_hash": "contract:main.command.watch.board.recovery:v1",
+      "depends_on": [
+        "routing"
+      ],
+      "evidence_gates": [
+        "restart-reconciliation-tests"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "restart-reconciliation-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      },
+      "intelligence_tick": 1
+    },
+    {
+      "slice_id": "operator-view",
+      "slice_uuid": "01a2477e-a80f-7437-8282-4885087e6d3a",
+      "contract_hash": "contract:main.command.watch.board.operator-view:v1",
+      "depends_on": [
+        "recovery"
+      ],
+      "evidence_gates": [
+        "board-inspection-tests"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "board-inspection-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      },
+      "intelligence_tick": 0
+    },
+    {
+      "slice_id": "benchmarks",
+      "slice_uuid": "01a2477e-a80f-7437-8282-4886a2cc992b",
+      "contract_hash": "contract:main.command.watch.board.benchmarks:v1",
+      "depends_on": [
+        "recovery"
+      ],
+      "evidence_gates": [
+        "benchmark-reproducibility-tests"
+      ],
+      "evidence_mode": "checked",
+      "gate_rules": {
+        "benchmark-reproducibility-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      },
+      "intelligence_tick": 0
+    },
+    {
+      "contract_hash": "contract:main.command.watch.board.slice-final:v1",
+      "depends_on": [
+        "operator-view",
+        "benchmarks"
+      ],
+      "evidence_gates": [
+        "watch-board-integration-tests"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "slice_id": "slice-final",
+      "slice_uuid": "01a2477d-acf4-7875-95f7-558a51a3aff9",
+      "gate_rules": {
+        "watch-board-integration-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    }
+  ],
+  "schema": "warp-bubble-map-v1",
+  "warp_id": "main.command.watch.board",
+  "evidence_root": "..",
+  "contract_document": "warps/main.command.watch.board.contract.md",
+  "initial_eventness": "warps/main.command.watch.board.initial.current.md",
+  "predicted_final_eventness": "warps/main.command.watch.board.final.predicted.md",
+  "observed_final_eventness": "warps/main.command.watch.board.final.observed.complete.md",
+  "trace_ids": {
+    "defines": [
+      "main.command.watch.board.plan"
+    ],
+    "consumes": [
+      "main.command.watch.board",
+      "main.command.watch.board.contract",
+      "main.command.watch.board.baseline",
+      "main.command.watch.board.final_prediction"
+    ]
+  }
+}

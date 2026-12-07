@@ -1,0 +1,18 @@
+command = julia --startup-file=no julia-tests/main.command.watch.board.test.jl
+RECUR_BIN = .recur/evidence-binaries/watch-board-v1/recur.exe sha256:7c2777868467fd882a3e133d365d9dfc391e48de9804e8b7ca938c9994cdd33f
+RECUR_WATCH_BIN = .recur/evidence-binaries/watch-board-v1/recur-watch.exe sha256:5fc5a326ac2dee3ab5d73f7b2345ee784c2b8e364cbb7b21f990de79c4ebad9b
+WATCH_TEST_BIN = .recur/evidence-binaries/watch-board-v1/recur-watch-fault.exe sha256:197a36d11b6360f8df8dd8c702a154882dc8240e008324aa923b954bd2d406ef
+exit_code = 0
+  -> recur trace-id watch.b01a24c6bf56a74e2a4b5baa9cb356192.root.manager.inbox.e01a24c6bf6a57595aa8543086eddc592 -d C:\Users\marcn\AppData\Local\Temp\jl_YZNtME\b\nodes\root\manager\inbox --json
+  -> recur trace-id watch.b01a24c6bf4c17bebb92d1fed2b0537d2.root.manager.worker.inbox.e01a24c6bfa6d7d3db9c13c60092dcf58 -d C:\Users\marcn\AppData\Local\Temp\jl_YZNtME\a\nodes\root\manager\worker\inbox --json
+  -> recur trace-id watch.b01a24c6bf4c17bebb92d1fed2b0537d2.root.manager.inbox.e01a24c6bfb7271eea26b5dc0a89f6e72 -d C:\Users\marcn\AppData\Local\Temp\jl_YZNtME\a\nodes\root\manager\inbox --json
+  -> recur trace-id watch.b01a24c6c0f6c76038770edd1e20d1d36.root.inbox.e01a24c6c13c1769391e363fc85c2e8d2 -d C:\Users\marcn\AppData\Local\Temp\jl_m394DZ\nodes\root\inbox --json
+  -> recur trace-id watch.b01a24c6c0f6c76038770edd1e20d1d36.reviews.e01a24c6c13c1769391e363fc85c2e8d2 -d C:\Users\marcn\AppData\Local\Temp\jl_m394DZ\reviews --json
+  -> recur watch topics -d C:\Users\marcn\AppData\Local\Temp\jl_m394DZ --json
+Test Summary:                 | Pass  Total   Time
+Watch board CLI               |  139    139  21.4s
+  Board identity and setup    |   22     22   2.4s
+  Routing and isolation       |   38     38   5.3s
+  Recovery and review         |   21     21   2.6s
+  Operator inspection         |   18     18   5.4s
+  Interrupted board processes |   40     40   5.7s

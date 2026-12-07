@@ -34,6 +34,7 @@ Captures parallel-lane checkpoint entries combining:
 ```bash
 # Snapshot only (no side effects)
 recur-git checkpoint --snapshot
+recur-git checkpoint --snapshot --json
 
 # Snapshot + run tests
 recur-git checkpoint --snapshot --run-tests --run-julia-tests
@@ -46,6 +47,14 @@ recur-git checkpoint --append-parallel --checkpoint-id ck-children-01
 # (or provide a file explicitly)
 recur-git checkpoint --append-parallel --checkpoint-id ck-children-01 -f docs/main.dogfooding.parallel.history.md
 ```
+
+The JSON snapshot has schema `recur-git-checkpoint-snapshot-v1` and includes the
+project root, Git observations, active lane files with separators, and test
+receipt paths. `git.worktree` is `clean`, `dirty`, or `unknown`. `git.dirty_count`
+is the number of Git status records or `null` when unavailable. `git.branch`
+and `git.head` are the same branch and one-line commit summary used in text
+snapshots, or `null` when Git cannot supply them. A repository with no commits
+can still have a known worktree status. Use `--json` with `--snapshot` alone.
 
 ## Implementation
 

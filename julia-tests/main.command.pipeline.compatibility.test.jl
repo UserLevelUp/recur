@@ -9,6 +9,44 @@ function pc_pipe(commands...)
     return [p.exitcode for p in stages],String(take!(out)),String(take!(err))
 end
 
+@testset "File paths feed a TODO prefix inventory" begin
+    mktempdir() do root
+        mkpath(joinpath(root, "docs", "planning space"))
+        mkpath(joinpath(root, "docs", "support"))
+        for name in ("planning space/main.release.todo.current.md",
+                     "planning space/main.release.complete.md",
+                     "support/graph.café.todo.current.md", "support/graph.task.todo.md",
+                     "support/graph.task.completed.md", "support/graph.task.notodo.md")
+            write(joinpath(root, "docs", split(name, '/')...), "fixture")
+        end
+        atroot(cmd) = Cmd(cmd, dir=root)
+        tree = atroot(`$RECUR_BIN tree --stdin --pre --count --show-dirs --json`)
+        for (pattern, wanted) in [("**.todo.**", Dict("graph"=>2,"main"=>1)),
+                                  ("**.todo.current", Dict("graph"=>1,"main"=>1)),
+                                  ("**.complete", Dict("main"=>1)),
+                                  ("**.completed", Dict("graph"=>1))]
+            files = atroot(`$RECUR_BIN files $pattern -d docs --paths`)
+            codes, out, err = pc_pipe(files, tree)
+            @test codes == [0, 0]
+            @test isempty(err)
+            report = JSON3.read(out)
+            @test report.coverage.complete
+            @test report.counts.valid_files == sum(values(wanted))
+            @test Dict(String(row.name)=>row.file_count for row in report.prefixes) == wanted
+            @test all(location.directory in ("docs/planning space", "docs/support")
+                      for row in report.prefixes for location in row.locations)
+        end
+        codes, out, err = pc_pipe(atroot(`$RECUR_BIN files nowhere --paths`), tree)
+        @test codes == [1, 0]
+        @test isempty(err)
+        @test JSON3.read(out).counts.valid_files == 0
+        codes, out, err = pc_pipe(atroot(`$RECUR_BIN files '**.todo.current' -d docs`))
+        @test codes == [0]
+        @test isempty(err)
+        @test length(JSON3.read(out)) == 2
+    end
+end
+
 @testset "Real pipeline compatibility" begin
     mktempdir() do root
         for file in ("demo.alpha.txt","demo.beta space.txt","demo.café.txt","other.txt")

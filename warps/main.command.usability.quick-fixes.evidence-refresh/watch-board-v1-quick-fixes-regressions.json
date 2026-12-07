@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "watch-board-v1-quick-fixes-regressions",
+  "map": "warps/main.command.usability.quick-fixes.warp-map.json",
+  "warp_id": "main.command.usability.quick-fixes",
+  "bubble_uuid": "01a24752-ed3d-73b6-93f9-5fe6b97dfb95",
+  "slice_id": "slice-final",
+  "contract_hash": "contract:main.command.usability.quick-fixes.slice-final:v1",
+  "policy_hash": "fnv1a64:352354605881f4cb",
+  "layer": "warps/main.command.usability.quick-fixes.slice-final.quick-fixes-verified-v1.warp-layer.json",
+  "layer_hash": "fnv1a64:743716e2cd216514",
+  "gate": "quick-fixes-regressions",
+  "from_reference": "evidence:warps/main.command.usability.quick-fixes.verification.evidence.json",
+  "from_hash": "fnv1a64:47a18b30e127d23d",
+  "to_reference": "evidence:warps/main.command.usability.quick-fixes.watch-board-recheck.evidence.json",
+  "to_hash": "fnv1a64:4c37b2712bb98d2c",
+  "reason": "Rechecked the unchanged contract after Watch board Julia registration and Git attribute changes. See the current focused suites, Rust run and byte-for-byte CLI comparisons."
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "watch-board-design-review-observation-v1",
+  "board": "watch.b01a24c6f77f37780849dc88a22279c97",
+  "participants": "Two Codex sub-agents role-played engineering and product on the same provider. The desktop coordinator launched them and reviewed the results. No customer participated.",
+  "timing": "Elapsed time between UUIDv7 publication timestamps on this machine, including scheduling, inspection and writing.",
+  "exchanges": [
+    {
+      "role": "engineering",
+      "assignment": "watch.b01a24c6f77f37780849dc88a22279c97.root.design.engineering.inbox.e01a24c6f789676bb865266601c7efff1",
+      "result": "watch.b01a24c6f77f37780849dc88a22279c97.root.design.inbox.e01a24c6fea1974a09cff9e5c9894a364",
+      "review": "watch.b01a24c6f77f37780849dc88a22279c97.reviews.e01a24c6fea1974a09cff9e5c9894a364",
+      "publish_to_reply_ms": 29059,
+      "response": "Preserve both specialist result IDs and cite their evidence in one manager decision. Record unresolved while the deciding check is pending. This costs an extra comparison but preserves dissent across restart. Verify with opposing recommendations, restart the manager, then confirm both IDs resolve and the review names the deciding check.",
+      "evidence": "# Engineering review of conflicting recommendations\n\nKeep both specialist recommendations as separate results. The manager should summarize the decision they disagree on, cite both result IDs and their evidence, and identify one check that would distinguish them. If that check is pending, record the manager's outcome as unresolved. Separate specialist assignments can legitimately produce different conclusions.\n\nThis costs the manager an extra comparison and leaves two records for a human to inspect. It also keeps a missing measurement visible when the work resumes. In a test, have two specialists recommend different choices for one design, restart the manager before the comparison, and verify both results still resolve and the manager's reason names the deciding check.\n\nI inspected `src/watch_board_events.rs`. The summary records the review reason and trace ID for each result. The review operation rejects an attempt to replace a different decision on the same immutable result. Semantic disagreement between specialists requires the manager to identify and explain it.\n"
+    },
+    {
+      "role": "product",
+      "assignment": "watch.b01a24c6f77f37780849dc88a22279c97.root.design.product.inbox.e01a24c6f78a67e8289daa271b37963c9",
+      "result": "watch.b01a24c6f77f37780849dc88a22279c97.root.design.inbox.e01a24c6ff7c778159402d449b95203c5",
+      "review": "watch.b01a24c6f77f37780849dc88a22279c97.reviews.e01a24c6ff7c778159402d449b95203c5",
+      "publish_to_reply_ms": 32545,
+      "response": "Show both conclusions with revision, attempt, and result trace IDs. Keep the decision unresolved until the manager records its review. The preference is a hypothesis with a proposed operator test.",
+      "evidence": "# Product review of conflicting recommendations\n\nThe root summary should show the decision that needs attention, both specialists' conclusions, and each result's trace ID and attempt. One sentence per conclusion is enough for the first view. Let the operator follow either ID to its published evidence and review receipt. A newer timestamp alone cannot settle a disagreement. Preserve both results when the manager records a decision and its reason.\n\nShowing both conclusions takes an extra line and asks the operator to read more. It also makes a dissenting finding visible before acceptance. My hypothesis is that first-time operators will prefer that extra line for a blocked decision.\n\nFor a usability test, give a new operator two specialist results that disagree because they tested different revisions. Ask which claim applies to the current build and where the evidence lives. Compare a single winning-summary view with the two-conclusion view using correct revision and evidence selection, time to decision, and accidental acceptance of the stale result.\n"
+    }
+  ],
+  "manager_result": "watch.b01a24c6f77f37780849dc88a22279c97.root.inbox.e01a24c706617769badeb024e1bfe6a3a",
+  "decision": "Prototype a summary showing both conclusions, their tested revisions, and evidence trace IDs. Keep the unresolved question visible. In a blinded comparison, measure whether a first-time operator can identify the applicable revision and evidence. Both reviewers support preserving dissent; operator preference remains a hypothesis.",
+  "review": "watch.b01a24c6f77f37780849dc88a22279c97.reviews.e01a24c706617769badeb024e1bfe6a3a",
+  "outcome": "unresolved pending human usability test"
+}

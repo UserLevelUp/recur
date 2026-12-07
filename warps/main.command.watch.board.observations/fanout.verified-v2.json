@@ -1,0 +1,183 @@
+{
+  "schema": "watch-board-fanout-v1",
+  "watch": {
+    "filename": "recur-watch.exe",
+    "sha256": "b2e0020b36d89ceacd3fab0ba912721721de8e5af38e9e02066f1878ed7ecc15"
+  },
+  "fixture_sha256": "683398a5d72a81cea60d5b0ec9236d08c981ae85287883b3a312afce9dd183c2",
+  "workload_sha256": "50c5e15facd5d2992a415b3e923056eb5f3328de9ea0597689560aa897bf34da",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "runs": [
+    {
+      "branches": 1,
+      "board": "watch.b01a24c71361f75a8b55a0db216c91572",
+      "worker_processes": 1,
+      "max_parallel_workers": 1,
+      "accepted_results": 2,
+      "worker_outputs": [
+        1496
+      ],
+      "setup_ms": 87.7181,
+      "work_and_inspection_ms": 683.7534,
+      "manager_replay_ms": 14.433
+    },
+    {
+      "branches": 1,
+      "board": "watch.b01a24c7139267ecc85da9f1322825b60",
+      "worker_processes": 1,
+      "max_parallel_workers": 1,
+      "accepted_results": 2,
+      "worker_outputs": [
+        1496
+      ],
+      "setup_ms": 91.6359,
+      "work_and_inspection_ms": 532.4475,
+      "manager_replay_ms": 11.6315
+    },
+    {
+      "branches": 16,
+      "board": "watch.b01a24c713b9c7168bb9aa70065fc4a32",
+      "worker_processes": 16,
+      "max_parallel_workers": 4,
+      "accepted_results": 17,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705,
+        22440,
+        31841,
+        42908,
+        55641,
+        70040,
+        86105,
+        103836,
+        123233,
+        144296,
+        167025,
+        191420,
+        217481
+      ],
+      "setup_ms": 542.7561,
+      "work_and_inspection_ms": 1894.5991,
+      "manager_replay_ms": 14.2224
+    },
+    {
+      "branches": 4,
+      "board": "watch.b01a24c7145317651877c56f1cce1d980",
+      "worker_processes": 4,
+      "max_parallel_workers": 4,
+      "accepted_results": 5,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705
+      ],
+      "setup_ms": 165.5465,
+      "work_and_inspection_ms": 691.1253,
+      "manager_replay_ms": 11.626
+    },
+    {
+      "branches": 16,
+      "board": "watch.b01a24c7148917d8a98be18b0c98e5357",
+      "worker_processes": 16,
+      "max_parallel_workers": 4,
+      "accepted_results": 17,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705,
+        22440,
+        31841,
+        42908,
+        55641,
+        70040,
+        86105,
+        103836,
+        123233,
+        144296,
+        167025,
+        191420,
+        217481
+      ],
+      "setup_ms": 532.8472,
+      "work_and_inspection_ms": 1793.9221,
+      "manager_replay_ms": 13.6422
+    },
+    {
+      "branches": 1,
+      "board": "watch.b01a24c7151b87c1a93dbebe875c8238b",
+      "worker_processes": 1,
+      "max_parallel_workers": 1,
+      "accepted_results": 2,
+      "worker_outputs": [
+        1496
+      ],
+      "setup_ms": 79.014,
+      "work_and_inspection_ms": 482.1434,
+      "manager_replay_ms": 11.1452
+    },
+    {
+      "branches": 16,
+      "board": "watch.b01a24c7153ec729e9640807313eead80",
+      "worker_processes": 16,
+      "max_parallel_workers": 4,
+      "accepted_results": 17,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705,
+        22440,
+        31841,
+        42908,
+        55641,
+        70040,
+        86105,
+        103836,
+        123233,
+        144296,
+        167025,
+        191420,
+        217481
+      ],
+      "setup_ms": 509.2722,
+      "work_and_inspection_ms": 1834.1509,
+      "manager_replay_ms": 14.2462
+    },
+    {
+      "branches": 4,
+      "board": "watch.b01a24c715d25761d8ca57e3fe7341234",
+      "worker_processes": 4,
+      "max_parallel_workers": 4,
+      "accepted_results": 5,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705
+      ],
+      "setup_ms": 165.1067,
+      "work_and_inspection_ms": 654.0596,
+      "manager_replay_ms": 12.5261
+    },
+    {
+      "branches": 4,
+      "board": "watch.b01a24c71605e7476aa6f1daad2e3bd7b",
+      "worker_processes": 4,
+      "max_parallel_workers": 4,
+      "accepted_results": 5,
+      "worker_outputs": [
+        1496,
+        4233,
+        8636,
+        14705
+      ],
+      "setup_ms": 161.9269,
+      "work_and_inspection_ms": 651.3282,
+      "manager_replay_ms": 11.0235
+    }
+  ]
+}

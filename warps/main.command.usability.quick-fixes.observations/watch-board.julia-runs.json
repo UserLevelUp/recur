@@ -1,0 +1,169 @@
+{
+  "scope": "Eight historical focused Julia suites, each in a fresh temporary working directory",
+  "executables": {
+    "recur.exe": "7c2777868467fd882a3e133d365d9dfc391e48de9804e8b7ca938c9994cdd33f",
+    "recur-git.exe": "b2452a2b8253a295de40d7018e86f997a47c7b6256cd12f81d5c36264574a8a2"
+  },
+  "runs": [
+    {
+      "suite": "main.command.pipeline.compatibility.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.pipeline.compatibility.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 74,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "cde4b339d296bef25de5cbacf6a5cbe1f3bcd5d0149877acb33f48ea0db5a323",
+      "output": "Test Summary:  | Pass  Total  Time\nSelected suite |   74     74  9.2s\nOBSERVED_COUNTS={\"passed\":74,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.recur-git.checkpoint.lanes.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.recur-git.checkpoint.lanes.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 31,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "34ab3430eaf08d843c7056510d4a99d9eff68adc456fe2738c23363585c9dbd3",
+      "output": "\n============================================================\n  Testing: recur-git checkpoint lane coverage\n============================================================\n  -> recur-git checkpoint --snapshot\n  -> recur-git checkpoint --snapshot --json\n  -> recur-git checkpoint --snapshot --json\n  -> recur-git checkpoint --snapshot --json\n  -> recur-git checkpoint --snapshot\n  -> recur-git checkpoint --snapshot --json --run-tests\n  -> recur-git checkpoint --snapshot --json --run-julia-tests\n  -> recur-git checkpoint --snapshot --json --emit-parallel\n  -> recur-git checkpoint --snapshot --json --append-parallel\nTest Summary:  | Pass  Total  Time\nSelected suite |   31     31  1.7s\nOBSERVED_COUNTS={\"passed\":31,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.command.warp.bubble.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.warp.bubble.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 49,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "fa851d39c2b345f2e2cc10c0471a9fe60d05e58026c593daa31eb22569d808db",
+      "output": "  -> recur warp map demo.release -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\complete --json\n  -> recur warp merge demo.release -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\complete --json\n  -> recur warp status demo.release -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\complete --json\n  -> recur warp merge demo.partial -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\partial --json\n  -> recur warp status demo.partial -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\partial --json\n  -> recur warp show demo.release -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_eJfolN --json\n  -> recur warp show demo.release -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_eJfolN --json\n  -> recur warp show test.pending -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_eJfolN\\pending --json\n  -> recur warp show test.pending -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_eJfolN\\pending --json\n  -> recur warp merge demo.explosion -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\exploded --json\n  -> recur warp status demo.explosion -d C:\\src\\recur\\julia-tests\\fixtures\\warp-bubble-v1\\exploded --json\nTest Summary:  | Pass  Total  Time\nSelected suite |   49     49  1.5s\nOBSERVED_COUNTS={\"passed\":49,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.command.tree.prefixes.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.prefixes.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 37,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "fb74fd2fb442fca49d5fc46c82a380686b3b966f8fe7e4f0a1f7ca4e18e85d5d",
+      "output": "  -> recur tree --pre --count --show-dirs --show-sep -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur tree --prefixes --count --show-dirs --show-sep -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur tree --count --show-dirs --show-sep -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur tree main.command --pre -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur files **.complete -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1\\docs --sep . --json\n  -> recur files **_completed -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1\\src --sep _ --json\n  -> recur tree main --pre -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur tree absent --pre -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\n  -> recur tree ** --pre -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_ZSlBN1 --json\nTest Summary:  | Pass  Total  Time\nSelected suite |   37     37  3.1s\nOBSERVED_COUNTS={\"passed\":37,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.command.tree.wildcard-current.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.tree.wildcard-current.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "1d6e821bf6b2686e4210b85f61459d2a110087e1efc22dfe8d93b41b3ecc06da",
+      "output": "  -> recur tree main.**.current.** -d C:\\Users\\marcn\\AppData\\Local\\Temp\\jl_41J36C --json\nTest Summary:  | Pass  Total  Time\nSelected suite |    7      7  0.6s\nOBSERVED_COUNTS={\"passed\":7,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    },
+    {
+      "suite": "runtests.tree.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); setup_test_environment(); ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\runtests.tree.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "errors": 0,
+        "broken": 2,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "60bb8f41d3d13f92ddf15517f041686c56277e7313388c4275e03dd9d5c612d2",
+      "output": "\n============================================================\n  Setting up test environment\n============================================================\n\n============================================================\n  Testing: recur tree\n============================================================\n  -> recur tree UserService -d test_environment\n  \u2713 PASS\n  -> recur tree UserService --depth 1 -d test_environment\n  \u2713 PASS\n  -> recur tree config --ascii -d test_environment\n  \u2717 FAIL\n  -> recur tree UserService --count -d test_environment\n  \u2713 PASS\n  -> recur tree ApiController --json -d test_environment\n  \u2713 PASS\nTest Summary:  | Pass  Broken  Total  Time\nSelected suite |   16       2     18  0.6s\nOBSERVED_COUNTS={\"passed\":16,\"errors\":0,\"broken\":2,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.command.files.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); setup_test_environment(); ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.files.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 36,
+        "errors": 0,
+        "broken": 4,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "c5f1817f518afcf66b2427c4da61e9d3578cbe309b43323c4a2031e922896e22",
+      "output": "\n============================================================\n  Setting up test environment\n============================================================\n\n============================================================\n  Testing: recur files\n============================================================\n  -> recur files UserService.Handlers -d test_environment\n  \u2713 PASS\n  -> recur files UserService.* -d test_environment\n  \u2713 PASS\n  -> recur files UserService.** -d test_environment\n  \u2713 PASS\n  -> recur files UserService.** --min-depth 2 -d test_environment\n  \u2717 FAIL (KNOWN ISSUE)\n  -> recur files UserService.** --max-depth 1 -d test_environment\n  \u2717 FAIL (KNOWN ISSUE)\n  -> recur files ** --min-depth 1 --max-depth 1 -d test_environment\n  \u2717 FAIL (KNOWN ISSUE)\n  -> recur files ** --min-depth 5 --max-depth 2 -d test_environment\n  \u2713 PASS\n  -> recur files ** --ext .cs -d test_environment\n  \u2713 PASS\n  -> recur files ** --ext .cs,.json -d test_environment\n  \u2713 PASS\n  -> recur files UserService.** --count -d test_environment\n  \u2713 PASS\n  -> recur files UserService.** --json -d test_environment\n  \u2713 PASS\nTest Summary:  | Pass  Broken  Total  Time\nSelected suite |   36       4     40  2.0s\nOBSERVED_COUNTS={\"passed\":36,\"errors\":0,\"broken\":4,\"failed\":0}\n"
+    },
+    {
+      "suite": "main.command.stdin.test.jl",
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "-e",
+        "using Test, JSON3; include(ARGS[1]); setup_test_environment(); ts = @testset \"Selected suite\" begin; include(ARGS[2]); end; c=Test.get_test_counts(ts); println(\"OBSERVED_COUNTS=\" * JSON3.write(Dict(\"passed\"=>c.passes+c.cumulative_passes,\"failed\"=>c.fails+c.cumulative_fails,\"errors\"=>c.errors+c.cumulative_errors,\"broken\"=>c.broken+c.cumulative_broken)))",
+        "C:\\src\\recur\\julia-tests\\runtests.setup.jl",
+        "C:\\src\\recur\\julia-tests\\main.command.stdin.test.jl"
+      ],
+      "exit_code": 0,
+      "counts": {
+        "passed": 80,
+        "errors": 0,
+        "broken": 0,
+        "failed": 0
+      },
+      "stdout_stderr_sha256": "a684ed899f46717d63e7772e2bb82d2f30f3a21238323a23c64c643b15dd9aa7",
+      "output": "\n============================================================\n  Setting up test environment\n============================================================\n\n============================================================\n  Testing: recur files with --stdin\n============================================================\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.Handlers.* --stdin\n  PASS\n  -> <stdin> | recur files Api* --stdin\n  PASS\n  -> <stdin> | recur files **.Handlers.* --stdin\n  PASS\n  -> <stdin> | recur files ** --stdin --ext .cs\n  PASS\n  -> <stdin> | recur files ** --stdin\n  FAIL\n  -> recur files UserService.** -d test_environment\n  -> recur files ** -d test_environment\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin --count\n  PASS\n  -> <stdin> | recur files UserService.** --stdin --json\n  PASS\n  -> <stdin> | recur find class --scope ** --stdin -d test_environment\n  PASS\n  -> <stdin> | recur stats UserService.** --stdin\n  PASS\n  -> <stdin> | recur tree UserService.** --stdin\n  PASS\n  -> <stdin> | recur related UserService.cs --stdin\n  PASS\n  -> <stdin> | recur children UserService --stdin -d test_environment\n  PASS\n  -> <stdin> | recur id UserService --stdin -d test_environment\n  FAIL\n  -> <stdin> | recur callers ValidateEmail --scope ** --stdin -d test_environment\n  PASS\n  -> <stdin> | recur callees ProcessRequest --scope ** --stdin -d test_environment\n  PASS\n  -> <stdin> | recur trace CreateWizard3 --scope ** --stdin -d test_environment\n  PASS\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin --count\n  PASS\n  -> <stdin> | recur files ** --stdin\n  PASS\n  -> <stdin> | recur files **.UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin\n  FAIL\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files **.UserService.** --stdin\n  PASS\n  -> <stdin> | recur files UserService.** --stdin\n  PASS\n  -> <stdin> | recur files File* --stdin\n  PASS\n  -> <stdin> | recur files User* --stdin\n  PASS\nTest Summary:  | Pass  Total  Time\nSelected suite |   80     80  5.3s\nOBSERVED_COUNTS={\"passed\":80,\"errors\":0,\"broken\":0,\"failed\":0}\n"
+    }
+  ]
+}

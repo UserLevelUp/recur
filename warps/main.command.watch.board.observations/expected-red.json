@@ -1,0 +1,15 @@
+{
+  "schema": "watch-board-baseline-observations-v1",
+  "original_cli": {
+    "command": "recur-watch board create fixture --json",
+    "binary_sha256": "141a88bf668b85542891ac0bd190f844c1400c51dafc6af5a570a8298073be81",
+    "exit_code": 2,
+    "stderr_excerpt": "unrecognized subcommand 'board'"
+  },
+  "intermediate_setup_collision": {
+    "watch_sha256": "5fc5a326ac2dee3ab5d73f7b2345ee784c2b8e364cbb7b21f990de79c4ebad9b",
+    "add_exit": 2,
+    "inspection_exit": 2,
+    "inspection_error": "Error: The system cannot find the path specified. (os error 3)"
+  }
+}

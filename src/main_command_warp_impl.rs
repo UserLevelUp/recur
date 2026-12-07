@@ -460,7 +460,10 @@ pub fn bubble_progress(root: &Path, warp: &str) -> anyhow::Result<serde_json::Va
         .and_then(|v| v.as_str())
         .filter(|id| {
             let valid = ready.iter().any(|r| r == id);
-            if !valid {
+            // defines: main.command.usability.quick_fixes.settled_slice
+            let settled = projection.state == "complete"
+                && map.required_slices.iter().any(|slice| slice.slice_id == *id);
+            if !valid && !settled {
                 warnings.push(format!(
                     "Declared current_slice '{id}' is no longer ready; selection not inferred."
                 ));

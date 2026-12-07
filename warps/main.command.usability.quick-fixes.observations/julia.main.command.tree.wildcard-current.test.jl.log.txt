@@ -1,0 +1,6 @@
+  -> recur tree main.**.current.** -d C:\Users\marcn\AppData\Local\Temp\jl_KCyHrG --json
+Test Summary:  | Pass  Total  Time
+Selected suite |    7      7  0.5s
+OBSERVED_COUNTS={"passed":7,"errors":0,"broken":0,"failed":0}
+
+STDERR:

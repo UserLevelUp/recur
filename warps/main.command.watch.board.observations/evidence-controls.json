@@ -1,0 +1,34 @@
+{
+  "original": {
+    "reference": "evidence:evidence.json",
+    "status": "checked",
+    "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+    "reasons": [
+      "scope: 1 explicitly named source files; dirty=true; revision is recorded provenance"
+    ]
+  },
+  "changed_source": {
+    "reference": "evidence:evidence.json",
+    "status": "stale",
+    "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+    "reasons": [
+      "source changed: verified-input"
+    ]
+  },
+  "missing_source": {
+    "reference": "evidence:evidence.json",
+    "status": "stale",
+    "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+    "reasons": [
+      "source unavailable: verified-input: missing artifact 'verified-input'"
+    ]
+  },
+  "missing_result": {
+    "reference": "evidence:evidence.json",
+    "status": "failed",
+    "method": "external-result-artifact-and-scoped-content-fingerprints; producer not rerun",
+    "reasons": [
+      "missing artifact 'result.json': The system cannot find the file specified. (os error 2)"
+    ]
+  }
+}

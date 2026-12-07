@@ -10,9 +10,16 @@ use std::process;
 #[path = "main_command_watch_impl.rs"]
 mod main_command_watch_impl;
 mod recur_watch_dispatch;
+mod watch_board;
+mod watch_board_events;
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Manage an isolated board for asynchronous coordinator and worker handoffs
+    Board {
+        #[command(subcommand)]
+        command: watch_board::Command,
+    },
     /// Register or reconcile durable Eventness subscriptions (never launches workers)
     Topic {
         #[command(subcommand)]
@@ -128,6 +135,12 @@ fn main() {
     let cli = Cli::parse();
     if let Some(command) = cli.command {
         let result = match command {
+            Commands::Board { command } => {
+                let human_view = matches!(command, watch_board::Command::Show) && !cli.json;
+                watch_board::run(&cli.dir, command).and_then(|value| {
+                    if human_view { watch_board::print_summary(&value) } else { print_json(value) }
+                })
+            }
             Commands::Dispatch {
                 warp,
                 confirm,
@@ -165,14 +178,7 @@ fn main() {
                         sequence,
                     } => topics::replay(&cli.dir, &topic, &id, sequence),
                 };
-                value.and_then(|value| {
-                    use std::io::Write;
-                    let mut out = std::io::stdout().lock();
-                    serde_json::to_writer(&mut out, &value)?;
-                    writeln!(out)?;
-                    out.flush()?;
-                    Ok(())
-                })
+                value.and_then(print_json)
             }
         };
         if let Err(error) = result {
@@ -197,4 +203,13 @@ fn main() {
         eprintln!("Error: {}", e);
         process::exit(2);
     }
+}
+
+fn print_json(value: serde_json::Value) -> anyhow::Result<()> {
+    use std::io::Write;
+    let mut out = std::io::stdout().lock();
+    serde_json::to_writer(&mut out, &value)?;
+    writeln!(out)?;
+    out.flush()?;
+    Ok(())
 }

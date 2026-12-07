@@ -1,0 +1,108 @@
+{
+  "builds": {
+    "production": [
+      "cargo",
+      "build",
+      "--locked",
+      "--profile",
+      "release-safe",
+      "--bin",
+      "recur-watch"
+    ],
+    "fault": [
+      "cargo",
+      "build",
+      "--locked",
+      "--profile",
+      "release-safe",
+      "--features",
+      "watch-test-hooks",
+      "--bin",
+      "recur-watch",
+      "--target-dir",
+      "target/watch-fault-tests"
+    ],
+    "companion_set": [
+      "cargo",
+      "build",
+      "--locked",
+      "--profile",
+      "release-safe",
+      "--bins",
+      "--target-dir",
+      "target/watch-fault-tests"
+    ]
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rust": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "julia": "julia version 1.12.0",
+  "executables": {
+    ".recur/evidence-binaries/watch-board-v2/recur-git.exe": "48afd06c373492dccf31a7d7183a5d0cc608127984fba4eb0f71bcf3eb30735d",
+    ".recur/evidence-binaries/watch-board-v2/recur-lang.exe": "8dea47507b503c1dd875f637c39bbf9bf2bbdc5289355c157a747ac2e87440b4",
+    ".recur/evidence-binaries/watch-board-v2/recur-reveal.exe": "3376c581d841a234b2c29d52ae105d90b798d6aa3f67950f02bba717f93eaf95",
+    ".recur/evidence-binaries/watch-board-v2/recur-trace-id.exe": "657e89b101b8b64c704e47a91596b4e49c7cdbdaef56a786b38fde48311ccf8a",
+    ".recur/evidence-binaries/watch-board-v2/recur-version.exe": "62145ecc3a5e900eb5a029df6f3212f4539b9bcb92d934e742c7ce30a384cb4f",
+    ".recur/evidence-binaries/watch-board-v2/recur-warp.exe": "5a5c7f8061a349ac24106453f713c08491b47b11f66259e58bb1a9c3548eac6d",
+    ".recur/evidence-binaries/watch-board-v2/recur-watch-fault.exe": "5c2e62cff03c25e65808fe493a00d304000297176583887d84b8fd52d37dd5d1",
+    ".recur/evidence-binaries/watch-board-v2/recur-watch.exe": "b2e0020b36d89ceacd3fab0ba912721721de8e5af38e9e02066f1878ed7ecc15",
+    ".recur/evidence-binaries/watch-board-v2/recur.exe": "1f4825c58bcc3904bf96054664f60a53c9a23ba40b2023bb400c804d9ca4303a"
+  },
+  "focus": [
+    {
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "julia-tests/main.command.watch.board.test.jl"
+      ],
+      "log": "warps/main.command.watch.board.observations/main.command.watch.board.test.jl.verified-v2.log.txt",
+      "exit_code": 0,
+      "passed": 151,
+      "env": {
+        "RECUR_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur.exe",
+        "RECUR_WATCH_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch.exe",
+        "WATCH_TEST_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch-fault.exe"
+      }
+    },
+    {
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "julia-tests/main.command.watch.test.jl"
+      ],
+      "log": "warps/main.command.watch.board.observations/main.command.watch.test.jl.verified-v2.log.txt",
+      "exit_code": 0,
+      "passed": 28,
+      "env": {
+        "RECUR_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur.exe",
+        "RECUR_WATCH_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch.exe",
+        "WATCH_TEST_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch-fault.exe"
+      }
+    },
+    {
+      "argv": [
+        "julia",
+        "--startup-file=no",
+        "julia-tests/main.command.watch.eventness.test.jl"
+      ],
+      "log": "warps/main.command.watch.board.observations/main.command.watch.eventness.test.jl.verified-v2.log.txt",
+      "exit_code": 0,
+      "passed": 25,
+      "env": {
+        "RECUR_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur.exe",
+        "RECUR_WATCH_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch.exe",
+        "WATCH_TEST_BIN": ".recur\\evidence-binaries\\watch-board-v2\\recur-watch-fault.exe"
+      }
+    }
+  ],
+  "cargo": {
+    "argv": [
+      "cargo",
+      "test",
+      "--locked"
+    ],
+    "log": "warps/main.command.watch.board.observations/cargo-v2.log.txt",
+    "passed": 361,
+    "ignored": 7,
+    "exit_code": 0
+  }
+}
