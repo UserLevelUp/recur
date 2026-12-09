@@ -30,6 +30,7 @@ mod main_command_merge_impl;
 mod main_command_psyche_impl;
 mod main_command_related_impl;
 use recur::reveal_query as main_command_reveal_impl;
+mod main_command_status_impl;
 mod main_command_stats_impl;
 mod main_command_stats_stdin;
 mod main_command_trace_id_impl;
@@ -49,7 +50,7 @@ mod main_command_watch_query_impl;
 )]
 #[command(version)]
 #[command(
-    after_help = "New to this project?\n  recur tree --count           See root prefixes and file counts\n  recur tree BASE --pre        See the immediate branches under a prefix\n  recur reveal --type skill    List discoverable project skills\n  recur reveal recur-expert    Show the expert capsule, when available\n\nReveal prints context and references; it does not load or execute skills.\nRead the referenced skill using your agent's supported loader or file reader.\nUse -d ROOT to select the intended project boundary.\n\nA quiet nod to Dennis Ritchie's 1968 thesis on recursive functions and program structure.\n\nHomepage: https://github.com/userlevelup/recur\n\nAdditional commands:\n  recur trace-id --help\n  recur reveal --help\n  recur capability --help\n  recur version --help"
+    after_help = "New to this project?\n  recur tree --count           See root prefixes and file counts\n  recur status                 See subjects with recorded lifecycle markers\n  recur tree BASE --pre        See the immediate branches under a prefix\n  recur reveal --type skill    List discoverable project skills\n  recur reveal recur-expert    Show the expert capsule, when available\n\nReveal prints context and references; it does not load or execute skills.\nRead the referenced skill using your agent's supported loader or file reader.\nUse -d ROOT to select the intended project boundary.\n\nA quiet nod to Dennis Ritchie's 1968 thesis on recursive functions and program structure.\n\nHomepage: https://github.com/userlevelup/recur\n\nAdditional commands:\n  recur trace-id --help\n  recur reveal --help\n  recur capability --help\n  recur version --help"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -87,6 +88,8 @@ enum Commands {
         #[arg(short = 'd', long, default_value = ".")]
         dir: PathBuf,
     },
+    /// Browse recorded lifecycle markers by subject, or list the matching record paths
+    Status(main_command_status_impl::Args),
     /// Find files matching a recursive hierarchical pattern
     ///
     /// Examples:
@@ -1006,6 +1009,10 @@ fn main() {
                 cli.json,
                 cli.color,
             )
+        }
+        Commands::Status(mut args) => {
+            args.separator = CliSeparatorPolicy::parse_explicit_separators(&cli.sep).last().copied();
+            main_command_status_impl::execute(args, cli.json)
         }
         Commands::Stats {
             pattern,

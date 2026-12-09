@@ -51,6 +51,13 @@ Default Julia regression commands run core only; demo acceptance requires
 
 <!-- consumer: main.improvement.37.replay -->
 
+In this checkout, start with `recur status --marker current -d warps --json`.
+Run the `main.command` row's `next_argv`, adding `--all` to list every
+matching path. Open `main.command.status.orientation.initial.current.md`
+relative to `warps/`. Follow the record's Warp ID with
+`recur warp merge main.command.status.orientation --json` at the project root
+to inspect each slice's gate, evidence reference and assessment.
+
 From the Recur repository root, locate the replay design and the guidance that
 uses it. Each query uses the same project root so its paths stay comparable.
 Pass separate JSON documents to merge. Keep the original documents for exact

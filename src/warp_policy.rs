@@ -64,6 +64,27 @@ pub struct WarpPolicy {
 
 impl WarpPolicy {
     pub fn load(root: &Path) -> Result<Self> {
+        let policy = Self::load_groups(root)?;
+        let mut seen = std::collections::BTreeSet::new();
+        for suffix in policy
+            .active
+            .iter()
+            .chain(&policy.complete)
+            .chain(&policy.interesting)
+            .chain(&policy.blocked)
+        {
+            if !seen.insert(suffix) {
+                bail!(
+                    "Warp suffix '{}' belongs to conflicting state groups",
+                    suffix
+                );
+            }
+        }
+        Ok(policy)
+    }
+
+    /// Read each configured group independently for inventories that report ambiguity.
+    pub fn load_groups(root: &Path) -> Result<Self> {
         let mut policy = Self {
             active: vec!["current".into()],
             complete: vec!["complete".into()],
@@ -126,21 +147,6 @@ impl WarpPolicy {
                 "defaults".into()
             };
             policy.field_sources.insert(key.into(), source);
-        }
-        let mut seen = std::collections::BTreeSet::new();
-        for suffix in policy
-            .active
-            .iter()
-            .chain(&policy.complete)
-            .chain(&policy.interesting)
-            .chain(&policy.blocked)
-        {
-            if !seen.insert(suffix) {
-                bail!(
-                    "Warp suffix '{}' belongs to conflicting state groups",
-                    suffix
-                );
-            }
         }
         Ok(policy)
     }

@@ -20,6 +20,12 @@ separators and their sources. Use `--json` for full segment arrays and check
 in `recur tree --help`, use `recur tree BASE -d ROOT --json` with a known base
 and read its immediate children.
 
+For recorded work, run `recur status`, then run a subject row's command.
+For example, `recur status main.sound --marker current -d ROOT --json`
+lists matching paths relative to ROOT. Open a path to read the observation.
+The count comes from filename markers. Check `coverage.complete`, and use
+`--all` for omitted rows or `--max-entries` to extend a partial scan.
+
 Once a branch is selected, use its Reveal capsule, Eventness files and trace
 IDs to find recorded state and evidence. Filename counts describe organization.
 To focus on a terminal segment such as `complete`, use
@@ -44,9 +50,7 @@ against each available revision's map, layers and evidence in its own root.
 Report which slice changed and which receipt supports it. Keep the forecast
 and the observed outcome visible, including gaps when historical inputs are
 missing. The Recur checkout has a runnable example in the playbook under
-“Trace and merge a Warp”. Its history player and bare status overview are
-proposals in `README.CORE.IMPROVEMENT37.md`. Check the selected CLI's help
-before suggesting either in another project.
+“Trace and merge a Warp”. Historical frame selection is proposed in `README.CORE.IMPROVEMENT37.md`.
 
 Root `recur --help` exposes the first-use route: list with
 `recur reveal --type skill`, then show `recur reveal recur-expert`. In this

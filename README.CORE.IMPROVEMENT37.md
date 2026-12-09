@@ -23,6 +23,11 @@ consumer: main.command.watch.board
 
 A newcomer can type `recur tree` before knowing a project's vocabulary. Apply that pattern to four questions. **Build `recur status` first.** A path to a current work record can be useful immediately, even in a checkout with no capsules, declared trace IDs, or Warps.
 
+**Implementation update.** The first Warp implements `recur status`, including
+subject and marker filters, bounded coverage and JSON drill-downs. See the
+[status Warp](warps/main.command.status.orientation.recur.md) for its gates.
+The later bare commands, historical frame selector and Watch controls below are proposals.
+
 The larger intent is to let someone **watch a Warp unfold** and make complex code changes easier for humans and agents to review. A maintainer might follow the implementation and tests. A reviewer might follow the decision, reported status and receipt. Each chooses a subject and layers according to their skills and interests. Start with the initial Eventness and the final state predicted for that Warp. Step through what the slices actually left behind. At any frame, the reader can show one layer, merge several, or open the evidence for the change. The final observed frame may fall short of the prediction. Preserve both so the next Warp can start from what was learned.
 
 | Question | Proposed first command | What the user takes away |

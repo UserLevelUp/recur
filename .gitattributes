@@ -171,3 +171,12 @@
 /src/watch_board_events.rs text eol=lf
 /julia-tests/main.command.watch.board.test.jl text eol=lf
 /docs/main.command.watch.board.readme.md text eol=lf
+
+# Status orientation gate inputs.
+/src/main_command_status_impl.rs text eol=lf
+/julia-tests/main.command.status.orientation.test.jl text eol=lf
+/src/main_command_status_tests.rs text eol=lf
+/julia-tests/main.command.status.orientation.guidance.test.jl text eol=lf
+/README.CORE.IMPROVEMENT37.md text eol=lf
+/demos/game-of-life/demo.life.replay.jl text eol=lf
+/julia-tests/main.demo.game-of-life.test.jl text eol=lf
