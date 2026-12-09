@@ -74,6 +74,7 @@ its tests, or add `--with-core` to run core tests as well:
 
 ```bash
 julia runtests.jl --list-demos
+julia runtests.jl --demo game-of-life
 julia runtests.jl --demo blackjack-web
 julia runtests.jl --demo sudoku --with-core
 julia runtests.jl --demo blackjack-lab --demo blackjack-web

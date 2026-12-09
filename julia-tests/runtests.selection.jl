@@ -1,6 +1,7 @@
 module TestSelection
 
 const DEMOS = [
+    "game-of-life" => ["main.demo.game-of-life.test.jl"],
     "lang-inspector" => ["main.demo.lang-inspector.test.jl"],
     "web-evidence-lab" => ["main.demo.lang-dogfood.test.jl"],
     "holdem-lab" => ["main.demo.holdem-lab.test.jl"],

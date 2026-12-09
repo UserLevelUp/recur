@@ -26,6 +26,28 @@ To focus on a terminal segment such as `complete`, use
 `recur files '**.complete' -d ROOT --count` with the lane's separator. Query a
 distinct ending such as `completed` separately when relevant.
 
+### Follow one subject through a Warp
+
+<!-- consumer: main.improvement.37.replay -->
+
+For “what changed?”, choose a stable subject or trace ID. Open the initial
+Eventness and predicted final state, then follow the recorded observations.
+Use `recur trace-id ID --scope FILE_PATTERN --format full --json` to locate
+definitions and consumers with source lines. When the evidence spans lanes,
+feed those scoped JSON results to `recur merge --stdin --base TOPIC --json`
+for one file tree. Keep the original results for their line references. In the
+Recur checkout, the playbook follows `demo.life.replay` into a working example
+that merges a fixed board with successive cell layers and tests the result.
+
+For “what had been accepted by then?”, run `recur warp merge WARP -d ROOT --json`
+against each available revision's map, layers and evidence in its own root.
+Report which slice changed and which receipt supports it. Keep the forecast
+and the observed outcome visible, including gaps when historical inputs are
+missing. The Recur checkout has a runnable example in the playbook under
+“Trace and merge a Warp”. Its history player and bare status overview are
+proposals in `README.CORE.IMPROVEMENT37.md`. Check the selected CLI's help
+before suggesting either in another project.
+
 Root `recur --help` exposes the first-use route: list with
 `recur reveal --type skill`, then show `recur reveal recur-expert`. In this
 repository, `recur reveal recur-expert -d docs` selects the capsule in `docs`.
@@ -58,11 +80,12 @@ Resolve each ID against the bound Eventness directory and read its artifact.
 Use the overview query that fits the question:
 - `recur reveal` inventories project capsules and their resolved or untyped status.
 - `recur warp` (or `recur warp list`) lists remaining task bubbles, rings, and lanes.
-- `recur watch list` lists active watcher daemon subscriptions and status records.
+- `recur watch list` reads saved watcher states. For exactly the records marked
+  active, select the JSON `state` field. `--filter` matches both IDs and ID/state names.
 - `recur watch topics` reads durable Eventness topic bindings; companion topic drains announce only trace IDs.
 - `recur lang` (or `recur lang list`) lists the source hierarchy with static status
   and recorded Eventness; `--json` includes exact symbols and diagnostics.
-- `recur version` lists artifact version lanes and manifests.
+- `recur version manifest SUBJECT` shows the artifact's recorded versions.
 
 Use `recur warp list --all` to include completed work, then `recur warp show <id>`
 and `recur warp slices <id>` for a selected bubble. Pass `-d <root>` for the
@@ -70,13 +93,13 @@ intended project/evidence root; read its map/readme and focused tests.
 `list --scan-all` bypasses configured discovery roots/exclusions; use it only
 when wider discovery is needed.
 
-For a birdâ€™s-eye view, give a compact list of branches with one useful path or
+For a bird’s-eye view, give a compact list of branches with one useful path or
 next query per branch. Expand the branch relevant to the task.
 
 1. **Map the area.** Use the starting prefix workflow above. Include
    `recur lang -d ROOT` when formal sources matter.
 2. **Read recorded attention.** Use `recur reveal LANE -d ROOT` for the capsule
-   and its `pull.first` / `pull.then` pointers. Narrow `-d` to the capsuleâ€™s
+   and its `pull.first` / `pull.then` pointers. Narrow `-d` to the capsule’s
    directory when discovery is ambiguous. Use `recur files` for configured
    Eventness suffixes and check source records for supersession and evidence.
 3. **Find the topic set.** Use `recur trace-id PATTERN -d ROOT` for paths, then

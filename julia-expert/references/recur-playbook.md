@@ -31,6 +31,8 @@ conclusions. Prefix counts remain filename observations. Existing exact-ending
 
 ### Focused core skills
 
+For a walk through the revision history of one subject, see [Trace and merge a Warp](#trace-and-merge-a-warp).
+
 For a cold start, `recur --help` points to typed skill discovery and the
 `recur-expert` capsule when available. This is a pointer, not automatic loading:
 use the agent's supported loader or file reader to read the referenced skill.
@@ -44,6 +46,49 @@ do not automatically collect parent profiles. See
 `docs/main.command.reveal.core-skills.readme.md` for current initialization rules.
 Default Julia regression commands run core only; demo acceptance requires
 `julia julia-tests/runtests.jl --demo NAME` or a direct selected demo suite.
+
+### Trace and merge a Warp
+
+<!-- consumer: main.improvement.37.replay -->
+
+From the Recur repository root, locate the replay design and the guidance that
+uses it. Each query uses the same project root so its paths stay comparable.
+Pass separate JSON documents to merge. Keep the original documents for exact
+source lines and use the merged tree to choose which file to open.
+
+```powershell
+$topic = 'main.improvement.37.replay'
+$scopes = 'README.CORE.IMPROVEMENT37', 'SKILL', 'recur-playbook', 'recur-expert.recur'
+$reports = foreach ($scope in $scopes) {
+    recur trace-id $topic --scope $scope --format full --json | Out-String
+}
+$reports | recur merge --stdin --base replay --json
+```
+
+This example yields four source paths. Full-format role matching also labels the
+literal in the example's assignment as a definition. To verify who declares the
+design, use `recur trace-id $topic --scope README.CORE.IMPROVEMENT37 --declared`
+and inspect the header location it returns.
+
+To follow a running example into its test, use the same pipeline with topic
+`demo.life.replay` and scopes `demo.life.replay` and `main.demo.game-of-life.test`.
+The [Game of Life demo](../../demos/game-of-life/demo.life.replay.jl) also uses
+merge during playback. A single static board is shared by three generations.
+
+To see what a Warp accepted, use its map and slice layers. These existing
+fixtures demonstrate the two queries without initializing a project:
+
+```powershell
+recur warp merge demo.release -d julia-tests/fixtures/warp-bubble-v1/complete --json
+recur warp merge demo.partial -d julia-tests/fixtures/warp-bubble-v1/partial --json
+```
+
+These are different bubbles. To replay one bubble, keep its identity fixed and
+select two retained roots for that bubble. Run the same merge in both, identify
+the changed slice and follow its evidence. Cite the revision and report missing
+inputs, stale evidence or conflicts. A filename marked complete, a reviewed
+result and a checked gate each describe a different observation. The worked
+three-slice replay and workbook example are in [Improvement 37](../../README.CORE.IMPROVEMENT37.md#replay-eventness-one-frame-at-a-time).
 
 ### Recur Lang specialization
 

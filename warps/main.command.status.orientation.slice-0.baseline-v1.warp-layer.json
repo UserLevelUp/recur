@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.status.orientation",
+  "slice_id": "slice-0",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "attempt_id": "baseline-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:0dbe03739246abedd9b0ccabf84319899424fba51f86442eb951ae0ab56d18be",
+  "evidence": {
+    "baseline": [
+      "warps/main.command.status.orientation.initial.current.md"
+    ]
+  },
+  "reason": null
+}

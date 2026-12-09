@@ -1,0 +1,126 @@
+{
+  "bubble_uuid": "01a25c17-c6eb-7b60-894e-b8566fb53ac4",
+  "current_slice": "scope-vocabulary",
+  "goal": "Help humans and agents review complex changes from their chosen perspective by following recorded status, trace IDs and merged evidence back to source.",
+  "intelligence_baseline": "host-current",
+  "invariants": [
+    "Core status reads filename and directory metadata before initialization; browsing by subject, marker or directory preserves the source and scope of each claim.",
+    "A recorded marker, a review outcome and checked gate evidence remain distinguishable across reviewer-selected views.",
+    "The expert skill, Reveal capsule and playbook teach verified commands. Demo suites run only on explicit selection.",
+    "Historical replay and active Watch process management remain separate follow-ons."
+  ],
+  "required_slices": [
+    {
+      "slice_id": "slice-0",
+      "slice_uuid": "01a25c17-c6eb-7b5a-9976-5131749cd756",
+      "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+      "depends_on": [],
+      "evidence_gates": [
+        "baseline"
+      ],
+      "evidence_mode": "declared",
+      "intelligence_tick": 0
+    },
+    {
+      "slice_id": "scope-vocabulary",
+      "slice_uuid": "01a25c18-f131-74a8-a1f3-b2d48133bc2c",
+      "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+      "depends_on": [
+        "slice-0"
+      ],
+      "evidence_gates": [
+        "scope-vocabulary-tests"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "scope-vocabulary-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "bounded-inventory",
+      "slice_uuid": "01a25c18-f131-74a8-a1f3-b2d539c4d09b",
+      "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+      "depends_on": [
+        "scope-vocabulary"
+      ],
+      "evidence_gates": [
+        "inventory-tests"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "inventory-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "cli-navigation",
+      "slice_uuid": "01a25c18-f131-74a8-a1f3-b2d6c6c308fd",
+      "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+      "depends_on": [
+        "bounded-inventory"
+      ],
+      "evidence_gates": [
+        "cli-tests"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "cli-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "slice-final",
+      "slice_uuid": "01a25c17-c6eb-7db6-9e38-e62f9021e246",
+      "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+      "depends_on": [
+        "cli-navigation"
+      ],
+      "evidence_gates": [
+        "regression-tests",
+        "expert-guidance"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "regression-tests": {
+          "kind": "test",
+          "allow_skipped": false
+        },
+        "expert-guidance": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    }
+  ],
+  "schema": "warp-bubble-map-v1",
+  "warp_id": "main.command.status.orientation",
+  "evidence_root": "..",
+  "trace_ids": {
+    "consumes": [
+      "main.command.status.orientation",
+      "main.command.status.orientation.baseline",
+      "main.command.status.orientation.prediction",
+      "main.improvement.37.status_warp",
+      "main.improvement.37.replay"
+    ]
+  },
+  "contract": {
+    "path": "warps/main.command.status.orientation.contract.md",
+    "fingerprint_method": "SHA-256 of UTF-8 text with LF line endings"
+  },
+  "final_state": {
+    "prediction": "warps/main.command.status.orientation.final.predicted.md",
+    "initial": "warps/main.command.status.orientation.initial.current.md"
+  }
+}

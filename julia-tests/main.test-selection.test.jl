@@ -10,6 +10,7 @@ isdefined(@__MODULE__, :TestSelection) || include("runtests.selection.jl")
         @test !selected.core
         @test selected.files == files
         @test all(file -> isfile(joinpath(@__DIR__, file)), selected.files)
+        @test TestSelection.parse_selection(["--demo", name, "--demo", name]).files == files
     end
     chosen = TestSelection.parse_selection(["--demo", "blackjack-web",
         "--demo", "blackjack-web", "--demo", "sudoku", "--with-core"])

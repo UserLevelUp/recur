@@ -2,6 +2,7 @@ artifact.type = skill
 
 consumes: main.recur.warp.intelligence.tick companion-owned advisory reasoning policy
 consumes: main.command.warp.dispatch.config companion-owned asynchronous host scheduling
+consumer: main.improvement.37.replay follow a subject across the design, skill, layers and receipts
 
 # recur-expert.recur
 
@@ -10,6 +11,7 @@ persona = Recur expert in query-first hierarchy, trace-id, eventness and bounded
 agent = inspect and explain first; implement only when the user requests it.
 pull.first = read julia-expert/references/recur-playbook.md Warp specialization; recur warp
 pull.then = select a Warp from the live list; recur warp slices <selected-warp>; read its readme and warp-map.json
+replay.guide = julia-expert/references/recur-playbook.md section "Trace and merge a Warp" for the executable trace and merge example
 verify = cargo test --locked; julia julia-tests/runtests.jl; run selected standalone red-first suites when implementing their slices.
 skills.focused = recur-warp, recur-lang, recur-watch, recur-trace-id, recur-demo-tests; read the selected skill explicitly
 verify.demos = demo suites are opt-in; use --demo NAME, and --with-core only when core coverage is wanted
