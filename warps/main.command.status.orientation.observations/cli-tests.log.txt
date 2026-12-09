@@ -1,0 +1,3 @@
+Command: julia --startup-file=no julia-tests/main.command.status.orientation.test.jl
+Test Summary:              | Pass  Total  Time
+Recorded status navigation |   43     43  2.1s

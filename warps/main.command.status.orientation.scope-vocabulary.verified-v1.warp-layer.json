@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.status.orientation",
+  "slice_id": "scope-vocabulary",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:06e28d3c51f1010a0ee974c10a18a8adfc5e3512e41525ce6b69ca8bf1f3f524",
+  "evidence": {
+    "scope-vocabulary-tests": [
+      "evidence:warps/main.command.status.orientation.observations/scope-vocabulary-tests.evidence.json"
+    ]
+  },
+  "reason": null
+}

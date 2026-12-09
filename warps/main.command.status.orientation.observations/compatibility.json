@@ -1,0 +1,111 @@
+{
+  "fixture": {
+    "main.sound.current.md": "defines: main.sound\nsound\n"
+  },
+  "baseline_sha256": "626f7d0db292612d8d1fbd9ddf54e84a5cfdd04afb4e82a4072262e81790689e",
+  "feature_sha256": "e418695e65918bd7129fa363888ac0f0979847ba8a600f94af13aadf63947dc6",
+  "cases": [
+    {
+      "argv": [
+        "recur",
+        "tree",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "tree",
+        "main.sound",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "files",
+        "**.current",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "stats",
+        "main.sound.**",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "stats",
+        "absent",
+        "--json"
+      ],
+      "exit": 1,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "trace-id",
+        "main.sound",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "trace-id",
+        "main.sound",
+        "--scope",
+        "main.sound.current",
+        "--format",
+        "full",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "reveal",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    },
+    {
+      "argv": [
+        "recur",
+        "warp",
+        "status",
+        "main.sound",
+        "--json"
+      ],
+      "exit": 0,
+      "identical_stdout": true,
+      "identical_stderr": true
+    }
+  ]
+}

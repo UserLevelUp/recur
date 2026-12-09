@@ -1,6 +1,6 @@
 {
   "bubble_uuid": "01a25c17-c6eb-7b60-894e-b8566fb53ac4",
-  "current_slice": "scope-vocabulary",
+  "current_slice": "slice-final",
   "goal": "Help humans and agents review complex changes from their chosen perspective by following recorded status, trace IDs and merged evidence back to source.",
   "intelligence_baseline": "host-current",
   "invariants": [
@@ -121,6 +121,7 @@
   },
   "final_state": {
     "prediction": "warps/main.command.status.orientation.final.predicted.md",
-    "initial": "warps/main.command.status.orientation.initial.current.md"
+    "initial": "warps/main.command.status.orientation.initial.current.md",
+    "observed": "warps/main.command.status.orientation.final.observed.complete.md"
   }
 }

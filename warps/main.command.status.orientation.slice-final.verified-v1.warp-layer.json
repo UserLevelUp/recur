@@ -1,0 +1,18 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.command.status.orientation",
+  "slice_id": "slice-final",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:52208aef1a37d7a6d3ffd788a2d5ceab71bb8f4ee31f7dee512c8bec3868fe64",
+  "evidence": {
+    "expert-guidance": [
+      "evidence:warps/main.command.status.orientation.observations/expert-guidance.evidence.json"
+    ],
+    "regression-tests": [
+      "evidence:warps/main.command.status.orientation.observations/regression-tests.evidence.json"
+    ]
+  },
+  "reason": null
+}
