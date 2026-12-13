@@ -244,12 +244,27 @@ fn run_poll_loop(config: &WatchConfig, seconds: u64) -> anyhow::Result<()> {
     }
 }
 
+// A named subscription rewrites its status even on a filtered event.
+// Exclude these writes before filtering so neither one watcher nor a pair
+// in the same or nested domains can trigger an endless update cycle.
+fn is_watch_feedback(config: &WatchConfig, path: &Path) -> bool {
+    config.state_writer.is_some()
+        && path.parent().is_some_and(|dir| dir.ends_with(WATCH_STATE_DIR))
+        && path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with(STATUS_PREFIX) && name.ends_with(STATUS_SUFFIX))
+}
+
 fn emit_notify_event(config: &WatchConfig, event: Event) -> anyhow::Result<()> {
     let Some(event_type) = classify_event_kind(&event.kind) else {
         return Ok(());
     };
 
     for path in event.paths {
+        if is_watch_feedback(config, &path) {
+            continue;
+        }
         if matches_filter(&path, &config.filter) {
             emit_event(config, &path, event_type)?;
         } else {
@@ -274,6 +289,9 @@ fn collect_matching_mtimes(config: &WatchConfig) -> anyhow::Result<HashMap<PathB
         }
 
         let path = entry.path().to_path_buf();
+        if is_watch_feedback(config, &path) {
+            continue;
+        }
         if !matches_filter(&path, &config.filter) {
             continue;
         }
@@ -501,5 +519,60 @@ fn mode_for_poll_framing(poll_framing: Option<&str>) -> &'static str {
         "poll"
     } else {
         "stream"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn state_writes_do_not_feed_back_into_stream_or_poll() -> anyhow::Result<()> {
+        let root = tempfile::tempdir()?;
+        let dir = root.path();
+        fs::create_dir(dir.join(".recur"))?;
+        let mut config = WatchConfig {
+            filter: HierarchyPattern::parse_with_separator("task.**", '.')?,
+            filter_raw: "task.**".into(),
+            dir: dir.into(),
+            format: WatchFormat::Json,
+            format_raw: "json".into(),
+            poll_framing: None,
+            poll_framing_raw: None,
+            mode: "stream",
+            state_writer: Some(WatchStateWriter::new("own".into(), dir)),
+            runtime: RefCell::default(),
+        };
+        let mut event = Event::new(EventKind::Modify(notify::event::ModifyKind::Any));
+        for path in [
+            dir.join(".recur/watch/recur-watch.own.status.current.md"),
+            dir.join(".recur/watch/recur-watch.peer.status.current.md"),
+            dir.join("child/.recur/watch/recur-watch.worker.status.current.md"),
+        ] {
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(&path, "original")?;
+            event = event.add_path(path);
+        }
+        emit_notify_event(&config, event)?;
+        assert_eq!(config.runtime.borrow().filtered_out, 0);
+        assert_eq!(config.runtime.borrow().events_seen, 0);
+
+        // Ordinary Eventness, even with a similar name, is still watchable.
+        let user_record = dir.join("recur-watch.own.status.current.md");
+        fs::write(&user_record, "user record")?;
+        let changed = Event::new(EventKind::Create(notify::event::CreateKind::File));
+        emit_notify_event(&config, changed.add_path(user_record.clone()))?;
+        assert_eq!(config.runtime.borrow().filtered_out, 1);
+        let other = dir.join(".recur/watch/task.todo.md");
+        fs::write(&other, "task")?;
+        config.filter = HierarchyPattern::parse_with_separator("**", '.')?;
+        let polled = collect_matching_mtimes(&config)?;
+        assert_eq!(polled.len(), 2);
+        assert!(polled.contains_key(&user_record) && polled.contains_key(&other));
+
+        // An unnamed observer never writes status, so it can inspect all five files.
+        config.state_writer = None;
+        assert_eq!(collect_matching_mtimes(&config)?.len(), 5);
+        Ok(())
     }
 }

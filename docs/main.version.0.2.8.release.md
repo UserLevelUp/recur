@@ -15,6 +15,8 @@ recur reveal
 
 The package contains the core `recur` command and seven optional workflow companions. For example, `recur trace-id` runs a query and `recur-trace-id init --dry-run` previews project preferences.
 
+Watches started with `recur-watch --id` now ignore runtime records under `.recur/watch/recur-watch.*.status.current.md` to prevent feedback loops. Use `recur watch` to read those records or omit `--id` to observe their changes without writing a status record.
+
 ## Installation
 
 - **Windows x64** — Extract the Windows ZIP into a directory on your PATH. Once the community package is approved, use `choco install recur --version=0.2.8` for a new installation or `choco upgrade recur --version=0.2.8` for an existing Chocolatey install.
