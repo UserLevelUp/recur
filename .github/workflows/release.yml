@@ -7,7 +7,7 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-windows:
@@ -31,16 +31,28 @@ jobs:
         run: |
           python scripts/check_lang_package.py --bin-dir target/release-safe --output-dir artifacts --platform windows
 
+      - name: Build and verify the exact Chocolatey package
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim() -replace '^a\.', ''
+          $zip = "artifacts/recur-v$version-x86_64-pc-windows-msvc.zip"
+          ./scripts/pack_choco_release.ps1 -Version $version -ZipPath $zip -OutputDirectory artifacts/choco
+          ./scripts/test_lang_chocolatey.ps1 -ZipPath $zip -PackagePath "artifacts/choco/recur.$version.nupkg" -OutputDirectory "$env:RUNNER_TEMP/choco-smoke"
+          Copy-Item "$env:RUNNER_TEMP/choco-smoke/chocolatey-smoke.json" artifacts/
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-zip
+          if-no-files-found: error
           path: |
             artifacts/recur-*.zip
             artifacts/windows-package-smoke.json
+            artifacts/choco/recur.*.nupkg
+            artifacts/chocolatey-smoke.json
 
   build-linux:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -59,11 +71,23 @@ jobs:
         run: |
           python3 scripts/check_lang_package.py --bin-dir target/release --output-dir artifacts --platform linux
 
-      - name: Build .deb package
-        if: github.event_name == 'push'
+      - name: Build and test the Debian package on Ubuntu
+        shell: bash
         run: |
-          cargo install cargo-deb
-          cargo deb --no-build
+          cargo +stable install cargo-deb --version 3.8.0 --locked
+          cargo deb --no-build --no-strip
+          version=$(sed 's/^a\.//' VERSION)
+          deb="target/debian/recur_${version}-1_amd64.deb"
+          test "$(dpkg-deb -f "$deb" Package)" = recur
+          sudo dpkg -i "$deb"
+          for binary in target/release/recur target/release/recur-*; do
+            [[ -f "$binary" && -x "$binary" ]] || continue
+            installed="/usr/bin/$(basename "$binary")"
+            cmp "$binary" "$installed"
+            "$installed" --version | grep -F "$version"
+          done
+          sudo dpkg -r recur
+          test ! -e /usr/bin/recur
 
       - name: Upload tarball
         uses: actions/upload-artifact@v4
@@ -74,10 +98,10 @@ jobs:
             artifacts/linux-package-smoke.json
 
       - name: Upload deb
-        if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: linux-deb
+          if-no-files-found: error
           path: target/debian/*.deb
 
   regression:
@@ -109,6 +133,8 @@ jobs:
 
   release:
     if: github.event_name == 'push'
+    permissions:
+      contents: write
     needs: [build-windows, build-linux, regression]
     runs-on: ubuntu-latest
     steps:
@@ -119,38 +145,82 @@ jobs:
         with:
           path: artifacts
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          files: |
-            artifacts/windows-zip/*.zip
-            artifacts/linux-tarball/*.tar.gz
-            artifacts/linux-deb/*.deb
+      - name: Publish the verified archives, Debian package and checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          test "$(cat VERSION)" = "a.$version"
+          mkdir distribution
+          cp "artifacts/windows-zip/recur-v$version-x86_64-pc-windows-msvc.zip" distribution/
+          cp "artifacts/linux-tarball/recur-v$version-x86_64-unknown-linux-gnu.tar.gz" distribution/
+          cp "artifacts/linux-deb/recur_${version}-1_amd64.deb" distribution/
+          (cd distribution && sha256sum recur* > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Recur $version" \
+            --notes-file "docs/main.version.$version.release.md" distribution/*
 
-  chocolatey:
+  verify-chocolatey:
     needs: [release]
     runs-on: windows-latest
     if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Download Windows zip
+      - name: Download tested Windows package
         uses: actions/download-artifact@v4
         with:
           name: windows-zip
           path: artifacts
 
-      - name: Pack Chocolatey package
+      - name: Verify the public download and install the tested package on a clean runner
         shell: pwsh
         run: |
-          $version = "${{ github.ref_name }}".TrimStart('v')
-          $zip = Get-ChildItem artifacts/*.zip | Select-Object -First 1
-          ./scripts/pack_choco_release.ps1 -Version $version -ZipPath $zip.FullName -OutputDirectory choco
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $zip = "recur-v$version-x86_64-pc-windows-msvc.zip"
+          $download = Join-Path $env:RUNNER_TEMP $zip
+          Invoke-WebRequest -Uri "https://github.com/UserLevelUp/recur/releases/download/v$version/$zip" -OutFile $download -MaximumRetryCount 3 -RetryIntervalSec 5
+          $receipt = Get-Content artifacts/chocolatey-smoke.json -Raw | ConvertFrom-Json
+          if ((Get-FileHash $download).Hash -ne $receipt.archive_sha256) { throw 'Published Windows ZIP differs from the tested archive' }
+          $source = (Resolve-Path artifacts/choco).Path
+          if ((Get-FileHash "$source/recur.$version.nupkg").Hash -ne $receipt.package_sha256) { throw 'Package changed after verification' }
+          choco install recur --version $version --source $source --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey installation failed' }
+          foreach ($tool in @('recur') + $receipt.installed_shims) {
+            $installed = & "$env:ChocolateyInstall/bin/$tool.exe" --version
+            if ($LASTEXITCODE -ne 0 -or $installed -ne "$tool $version") { throw "Invalid installed $tool version: $installed" }
+          }
+          choco uninstall recur --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey uninstall failed' }
+          foreach ($tool in @('recur') + $receipt.installed_shims) {
+            if (Test-Path "$env:ChocolateyInstall/bin/$tool.exe") { throw "Stale shim for $tool" }
+          }
+          choco install recur --version 0.2.5 --source https://community.chocolatey.org/api/v2/ --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install the previous community release' }
+          choco upgrade recur --version $version --source $source --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey upgrade failed' }
+          foreach ($tool in @('recur') + $receipt.installed_shims) {
+            $installed = & "$env:ChocolateyInstall/bin/$tool.exe" --version
+            if ($LASTEXITCODE -ne 0 -or $installed -ne "$tool $version") { throw "Failed to upgrade $tool" }
+          }
+
+  chocolatey:
+    needs: [verify-chocolatey]
+    if: github.event_name == 'push'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-zip
+          path: artifacts
 
       - name: Push to Chocolatey
         shell: pwsh
+        env:
+          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
         run: |
-          $nupkg = Get-ChildItem choco/*.nupkg | Select-Object -First 1
-          Write-Host "Pushing $($nupkg.FullName)"
-          choco push $nupkg.FullName --source https://push.chocolatey.org/ --api-key ${{ secrets.CHOCOLATEY_API_KEY }}
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $package = "artifacts/choco/recur.$version.nupkg"
+          $receipt = Get-Content artifacts/chocolatey-smoke.json -Raw | ConvertFrom-Json
+          if ((Get-FileHash $package).Hash -ne $receipt.package_sha256) { throw 'Package changed after verification' }
+          if (-not $env:CHOCOLATEY_API_KEY) { throw 'Chocolatey publishing credential unavailable' }
+          choco push $package --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
+          if ($LASTEXITCODE -ne 0) { throw 'Chocolatey submission failed' }
