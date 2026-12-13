@@ -439,7 +439,7 @@
       "case_prefixes": [],
       "existing_artifacts": [
         "README.CORE.EVENTNESS.md",
-        ".recur/config.toml",
+        "julia-tests/runtests.trace-id.jl",
         "src/trait/trace_id.rs"
       ],
       "remaining_test_work": "Query each declared full ID and check roles under explicit custom/default keyword fixtures; do not silently overwrite local policy.",

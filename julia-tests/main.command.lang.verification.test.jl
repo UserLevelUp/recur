@@ -20,7 +20,8 @@ function fingerprint(bytes)
 end
 function invoke(exe, args...)
     out, err = IOBuffer(), IOBuffer()
-    p = run(pipeline(ignorestatus(Cmd([exe, args...])), stdout=out, stderr=err); wait=false)
+    # lstrip returns a SubString. Julia 1.10 requires a concrete String vector for Cmd.
+    p = run(pipeline(ignorestatus(Cmd(String[exe, args...])), stdout=out, stderr=err); wait=false)
     timedwait(() -> process_exited(p), 30.0) == :ok || begin
         kill(p); wait(p); error("CLI exceeded 30 seconds: $exe $(join(args, ' '))")
     end
@@ -446,7 +447,9 @@ function main(args=ARGS)
         try
             ts=@testset "$id" begin; f(); end
             c=Test.get_test_counts(ts)
-            result["passed"]=c.passes; result["failed"]=c.fails; result["errors"]=c.errors; result["broken"]=c.broken
+            # Julia 1.10 returns a tuple. Newer Test releases expose named counts.
+            counts = c isa Tuple ? c[1:4] : (c.passes, c.fails, c.errors, c.broken)
+            result["passed"], result["failed"], result["errors"], result["broken"] = counts
         catch e
             if e isa Test.TestSetException
                 result["passed"]=e.pass; result["failed"]=e.fail; result["errors"]=e.error; result["broken"]=e.broken
