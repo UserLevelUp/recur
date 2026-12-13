@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "marker-help-expert-guidance-v1",
+  "map": "warps/main.command.status.orientation.warp-map.json",
+  "warp_id": "main.command.status.orientation",
+  "bubble_uuid": "01a25c17-c6eb-7b60-894e-b8566fb53ac4",
+  "slice_id": "slice-final",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "policy_hash": "fnv1a64:1f9a50565ef04c80",
+  "layer": "warps/main.command.status.orientation.slice-final.verified-v1.warp-layer.json",
+  "layer_hash": "fnv1a64:f2a84274e41d74f2",
+  "gate": "expert-guidance",
+  "from_reference": "evidence:warps/main.command.status.orientation.observations/expert-guidance.evidence.json",
+  "from_hash": "fnv1a64:dcc4035a2bcaa2bf",
+  "to_reference": "evidence:warps/main.command.status.orientation.observations/marker-help/expert-guidance.evidence.json",
+  "to_hash": "fnv1a64:730d20e784f0be4e",
+  "reason": "Reran the same checks after clarifying the CLI marker help."
+}

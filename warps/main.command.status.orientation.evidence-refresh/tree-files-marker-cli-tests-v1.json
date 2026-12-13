@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "tree-files-marker-cli-tests-v1",
+  "map": "warps/main.command.status.orientation.warp-map.json",
+  "warp_id": "main.command.status.orientation",
+  "bubble_uuid": "01a25c17-c6eb-7b60-894e-b8566fb53ac4",
+  "slice_id": "cli-navigation",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "policy_hash": "fnv1a64:8312b40c7acab242",
+  "layer": "warps/main.command.status.orientation.cli-navigation.verified-v1.warp-layer.json",
+  "layer_hash": "fnv1a64:48d46ef0f098f4d7",
+  "gate": "cli-tests",
+  "from_reference": "evidence:warps/main.command.status.orientation.observations/marker-help/cli-tests.evidence.json",
+  "from_hash": "fnv1a64:f722642ffad8d692",
+  "to_reference": "evidence:warps/main.command.status.orientation.observations/tree-files-marker/cli-tests.evidence.json",
+  "to_hash": "fnv1a64:ba5f381574bf74ca",
+  "reason": "Verified the shared marker rules and the status, tree and files query paths."
+}

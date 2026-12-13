@@ -1,5 +1,6 @@
 //! Condensed filename organization, separate from legacy recursive rendering.
 //! defines: main.command.tree.prefixes
+use crate::filename_marker::MarkerFilter;
 use crate::project_config::{load_nearest, RecurConfig};
 use anyhow::{ensure, Context, Result};
 use serde_json::{json, Value};
@@ -33,9 +34,19 @@ fn portable(path: &Path) -> String {
     }
 }
 
-fn provenance(sep: char, config: Option<&RecurConfig>, parent: &Path, explicit: bool) -> Value {
+fn provenance(
+    sep: char,
+    config: Option<&RecurConfig>,
+    parent: &Path,
+    explicit: bool,
+    marker: Option<&MarkerFilter>,
+) -> Value {
     if explicit {
         return json!({"separator":sep,"origin":"cli","config_path":null,"lane":null});
+    }
+    if let Some((config, lane)) = marker.and_then(|m| m.status_separator_source(parent)) {
+        return json!({"separator":sep,"origin":"config","config_path":portable(config),
+            "lane":"status","directory":portable(lane)});
     }
     if let Some(config) = config {
         // Reuse the same most-specific directory rule as configured tree.
@@ -81,6 +92,14 @@ where
 
 /// Inspect names and metadata only; no file contents, source instructions or writes.
 pub fn collect(options: &PrefixOptions, input: Option<Vec<PathBuf>>) -> Result<Value> {
+    collect_with_marker(options, input, None)
+}
+
+pub fn collect_with_marker(
+    options: &PrefixOptions,
+    input: Option<Vec<PathBuf>>,
+    marker: Option<&MarkerFilter>,
+) -> Result<Value> {
     let root =
         std::fs::canonicalize(&options.root).context("cannot access requested prefix root")?;
     ensure!(root.is_dir(), "prefix root must be a directory");
@@ -91,10 +110,11 @@ pub fn collect(options: &PrefixOptions, input: Option<Vec<PathBuf>>) -> Result<V
         if options.base.as_ref().is_some_and(|s| s.contains('.')) {
             '.'
         } else {
-            config
+            let sep = config
                 .as_ref()
                 .and_then(|c| c.separator_for_dir(&root))
-                .unwrap_or('.')
+                .unwrap_or('.');
+            marker.map_or(sep, |m| m.separator(&root, sep))
         }
     });
     let display_separator = options.display_separator.unwrap_or(query_separator);
@@ -172,6 +192,10 @@ pub fn collect(options: &PrefixOptions, input: Option<Vec<PathBuf>>) -> Result<V
             options.separators.iter().copied().collect()
         };
         for sep in separators {
+            let sep = marker.map_or(sep, |m| m.separator(parent, sep));
+            if marker.is_some_and(|m| !m.matches(&path, sep)) {
+                continue;
+            }
             let parts: Vec<String> = stem.split(sep).map(str::to_owned).collect();
             if !parts.starts_with(&base) {
                 continue;
@@ -193,7 +217,13 @@ pub fn collect(options: &PrefixOptions, input: Option<Vec<PathBuf>>) -> Result<V
                 .entry(path.clone())
                 .or_default()
                 .insert(chain.clone());
-            let origin = provenance(sep, config.as_ref(), parent, !options.separators.is_empty());
+            let origin = provenance(
+                sep,
+                config.as_ref(),
+                parent,
+                !options.separators.is_empty(),
+                marker,
+            );
             let group = groups.entry(chain).or_default();
             group.has_children |= parts.len() > base.len() + 1;
             add(group, &path, &origin);
@@ -226,15 +256,18 @@ pub fn collect(options: &PrefixOptions, input: Option<Vec<PathBuf>>) -> Result<V
     }).collect();
     diagnostics.sort_by_key(Value::to_string);
     diagnostics.dedup();
-    Ok(
-        json!({"schema":"recur-tree-prefixes-v1","root":portable(&root),
+    let mut report = json!({"schema":"recur-tree-prefixes-v1","root":portable(&root),
         "base":options.base.as_ref().map(|_|base.join(&display_separator.to_string())),
         "base_segments":base,"display_separator":display_separator,"query_separator":query_separator,"max_depth":options.max_depth,
         "prefixes":prefixes,"counts":{"valid_files":valid_files.len(),
             "base_files":base_files.len(),"invalid_files":invalid_files.len()},
         "coverage":{"complete":diagnostics.is_empty(),"input":if from_stdin {"stdin"}else{"filesystem"},
-            "overlapping_rows":file_rows.values().any(|rows|rows.len()>1)},"diagnostics":diagnostics}),
-    )
+            "overlapping_rows":file_rows.values().any(|rows|rows.len()>1)},"diagnostics":diagnostics});
+    if let Some(marker) = marker {
+        report["marker"] = json!(marker.literal);
+        report["explicit_separators"] = json!(options.separators);
+    }
+    Ok(report)
 }
 
 fn describe_origins(origins: &Value) -> String {
@@ -372,9 +405,27 @@ pub fn render(report: &Value, count: bool, show_sep: bool, unicode: bool) -> Str
                 continue;
             }
             let argument = quote(&segments.join(&override_sep.unwrap_or(query_sep).to_string()));
-            let extra = override_sep
+            let mut extra = override_sep
                 .map(|sep| format!(" --sep {}", quote(&sep.to_string())))
                 .unwrap_or_default();
+            if let Some(marker) = report.get("marker").and_then(Value::as_str) {
+                if marker.chars().any(char::is_control) {
+                    continue;
+                }
+                if let Some(separators) = report["explicit_separators"].as_array() {
+                    for sep in separators.iter().filter_map(Value::as_str) {
+                        if !sep.chars().any(char::is_control)
+                            && override_sep.map(|c| c.to_string()).as_deref() != Some(sep)
+                        {
+                            extra.push_str(&format!(" --sep {}", quote(sep)));
+                        }
+                    }
+                }
+                if let Some(depth) = report["max_depth"].as_u64() {
+                    extra.push_str(&format!(" --depth {depth}"));
+                }
+                extra.push_str(&format!(" --marker {}", quote(marker)));
+            }
             let _ = writeln!(
                 out,
                 "Full hierarchy: recur tree {argument} -d {}{extra}",

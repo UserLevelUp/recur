@@ -1,0 +1,43 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo test --locked --test tree_prefixes --test reveal_profiles --test filename_markers --test files_paths",
+  "project": "recur",
+  "configuration": "Locked Rust test build",
+  "platform": "win32",
+  "executed_at_unix": 1796860513,
+  "result_artifact": "warps/main.command.status.orientation.observations/marker-display-separator/regression-tests.result.json",
+  "result_fingerprint": "fnv1a64:512419ae0510546d",
+  "source": {
+    "revision": "cc7f1e34731471dee788c3ebc684f09db1b199a8",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "src/filename_marker.rs": "fnv1a64:dc2eeeeef3af5ad7",
+      "src/lib.rs": "fnv1a64:2caabdba3b7dc214",
+      "src/main.rs": "fnv1a64:2a37a0b781d4b9e5",
+      "src/main_command_files_impl.rs": "fnv1a64:7376da9e5ba9dc7e",
+      "src/main_command_files_stdin.rs": "fnv1a64:67b72b063f956bc5",
+      "src/main_command_reveal_impl.rs": "fnv1a64:9669d2e810b615be",
+      "src/main_command_status_impl.rs": "fnv1a64:920ee05a53a08737",
+      "src/main_command_tree_impl.rs": "fnv1a64:89f4e69fd166b831",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/reveal_artifact.rs": "fnv1a64:4529f6f2d7d20ee7",
+      "src/reveal_profiles.rs": "fnv1a64:ff896c7adc8c5e75",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/tree_prefixes.rs": "fnv1a64:96ddae4f87abfac0",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "tests/filename_markers.rs": "fnv1a64:8e5fd7600fd2f3ac",
+      "tests/files_paths.rs": "fnv1a64:c977784bedd9ebaf",
+      "tests/reveal_profiles.rs": "fnv1a64:5ceb2cf48be59f98",
+      "tests/tree_prefixes.rs": "fnv1a64:686970ec81e49acd",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/marker-display-separator/regression-tests.log.txt": "fnv1a64:715e0a5bdfda3973",
+      "warps/main.command.status.orientation.observations/marker-help/regression-tests.log.txt": "fnv1a64:c47a93159a9304f5",
+      "warps/main.command.status.orientation.observations/regression-tests.log.txt": "fnv1a64:ad13b14e98e38d4b",
+      "warps/main.command.status.orientation.observations/tree-files-marker/regression-tests.log.txt": "fnv1a64:922813d27e1a5e3d"
+    }
+  }
+}

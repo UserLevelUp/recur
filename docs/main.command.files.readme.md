@@ -2,6 +2,8 @@
 
 Command overview for `files`.
 
+Use `recur files --marker todo -d docs` to list paths whose hierarchical filename ends in the Eventness marker `todo` before the extension. Add a pattern such as `'CreateWizard3.Tab.**'` to narrow the subject. `--count` counts matching paths, and `--paths` emits one original path per line for another command. Marker spelling is exact. A configured compound marker such as `needs_open` can be selected as one ending.
+
 Use `--paths` to output one selected file path per line, including when stdout
 is piped. From the same working directory, feed those paths to a prefix view:
 

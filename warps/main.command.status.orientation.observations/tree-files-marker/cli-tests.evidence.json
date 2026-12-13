@@ -1,0 +1,34 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "julia --startup-file=no julia-tests/main.command.status.orientation.test.jl",
+  "project": "recur",
+  "configuration": "Julia against release-safe recur sha256:845f2176cef8dbcfd1f33bacea6897280a4f84a856521382664ebbacb269b79d",
+  "platform": "win32",
+  "executed_at_unix": 1796860214,
+  "result_artifact": "warps/main.command.status.orientation.observations/tree-files-marker/cli-tests.result.json",
+  "result_fingerprint": "fnv1a64:5985bd7379939afc",
+  "source": {
+    "revision": "cc7f1e34731471dee788c3ebc684f09db1b199a8",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "julia-tests/main.command.status.orientation.test.jl": "fnv1a64:be3962b004d3e35a",
+      "julia-tests/runtests.jl": "fnv1a64:7273e3a78ab77917",
+      "julia-tests/runtests.setup.jl": "fnv1a64:b1016573498c42a3",
+      "src/filename_marker.rs": "fnv1a64:dc2eeeeef3af5ad7",
+      "src/lib.rs": "fnv1a64:2caabdba3b7dc214",
+      "src/main.rs": "fnv1a64:2a37a0b781d4b9e5",
+      "src/main_command_status_impl.rs": "fnv1a64:920ee05a53a08737",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/cli-tests.log.txt": "fnv1a64:edf1d31aeb1ba333",
+      "warps/main.command.status.orientation.observations/marker-help/cli-tests.log.txt": "fnv1a64:f14baed38c2ea541",
+      "warps/main.command.status.orientation.observations/tree-files-marker/cli-tests.log.txt": "fnv1a64:d0c572d37a5c8905"
+    }
+  }
+}

@@ -1,12 +1,13 @@
 //! Inventory recorded lifecycle markers using directory entries only.
 //! consumer: main.command.status.orientation
 use anyhow::{ensure, Context, Result};
-use recur::{project_config, warp_discovery, warp_policy::WarpPolicy};
+use recur::filename_marker::{MarkerRules, MarkerSettings};
+use recur::warp_discovery;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 #[derive(clap::Args, Default)]
 pub struct Args {
@@ -17,7 +18,11 @@ pub struct Args {
     /// Restrict a subject drill-down to its exact summary group
     #[arg(long, requires = "subject")]
     exact_group: bool,
-    /// Select this exact recorded marker
+    /// Filter by the exact Eventness marker (the action or state just before the file extension)
+    ///
+    /// In CreateWizard3.Tab.Summary.todo.md, dots separate the name segments and
+    /// todo is the marker. Use --marker todo. For a project with a compound
+    /// marker such as needs_open, use --marker needs_open.
     #[arg(long)]
     marker: Option<String>,
     /// Project or directory to inspect (defaults to the working directory)
@@ -31,19 +36,12 @@ pub struct Args {
     max_entries: Option<usize>,
 }
 
-struct Rule {
-    marker: String,
-    class: &'static str,
-    source: String,
-    priority: u8,
-}
-
 struct Scope {
     boundary: PathBuf,
     root: PathBuf,
     designated: bool,
     sep: char,
-    rules: Vec<Rule>,
+    rules: MarkerRules,
     exclude: Vec<String>,
     unavailable: bool,
 }
@@ -60,49 +58,20 @@ fn relative(path: &Path, root: &Path) -> String {
     }
 }
 
-fn status_field<'a>(section: Option<&'a toml::Value>, key: &str) -> Result<Option<&'a str>> {
-    section
-        .and_then(|s| s.get(key))
-        .map(|v| {
-            v.as_str()
-                .with_context(|| format!("status.{key} must be a string"))
-        })
-        .transpose()
-}
-
 impl Scope {
     fn resolve(selected: &Path, explicit_sep: Option<char>) -> Result<Self> {
         let boundary = selected
             .canonicalize()
             .with_context(|| format!("cannot open {}", selected.display()))?;
         ensure!(boundary.is_dir(), "status scope must be a directory");
-        let cfg = project_config::load_nearest(&boundary)?;
-        let config: Option<toml::Value> = cfg
-            .as_ref()
-            .map(|c| -> Result<_> { Ok(toml::from_str(&fs::read_to_string(&c.config_path)?)?) })
-            .transpose()?;
-        let status = config.as_ref().and_then(|c| c.get("status"));
-        ensure!(
-            status.is_none_or(|s| s.is_table()),
-            "status must be a table"
-        );
+        let settings = MarkerSettings::load(&boundary)?;
         let mut root = boundary.clone();
         let mut designated = false;
-        let configured = status_field(status, "dir")?;
-        if let Some(dir) = configured {
-            let dir = Path::new(dir);
-            ensure!(
-                !dir.as_os_str().is_empty()
-                    && dir
-                        .components()
-                        .all(|c| matches!(c, Component::Normal(_) | Component::CurDir)),
-                "status.dir must be a contained relative directory"
-            );
-            let lane = cfg.as_ref().unwrap().project_root.join(dir);
+        if let Some(lane) = &settings.lane {
             if lane.starts_with(&boundary) {
-                root = lane;
+                root = lane.clone();
                 designated = true;
-            } else if boundary.starts_with(&lane) {
+            } else if boundary.starts_with(lane) {
                 designated = true;
             }
         } else if boundary.file_name().is_some_and(|n| n == "status") {
@@ -122,77 +91,17 @@ impl Scope {
         let unavailable = root.ancestors().take_while(|p| *p != boundary).any(|p| {
             !fs::symlink_metadata(p).is_ok_and(|m| m.is_dir() && !m.file_type().is_symlink())
         });
-        let status_sep = status_field(status, "sep")?
-            .map(|s| -> Result<char> {
-                let mut chars = s.chars();
-                let sep = chars.next().context("empty status.sep")?;
-                ensure!(
-                    chars.next().is_none() && !matches!(sep, '/' | '\\'),
-                    "status.sep must be a single filename separator"
-                );
-                Ok(sep)
-            })
-            .transpose()?;
-        let lane_sep = cfg.as_ref().and_then(|c| c.separator_for_dir(&root));
-        let configured_sep = if designated || configured.is_none() {
-            status_sep.or(lane_sep)
+        let lane_sep = settings
+            .config
+            .as_ref()
+            .and_then(|c| c.separator_for_dir(&root));
+        let configured_sep = if designated || settings.lane.is_none() {
+            settings.separator.or(lane_sep)
         } else {
             lane_sep
         };
         let sep = explicit_sep.or(configured_sep).unwrap_or('.');
-        let mut rules = Vec::new();
-        for (class, field) in [
-            ("current", "current_suffix"),
-            ("todo", "todo_suffix"),
-            ("complete", "complete_suffix"),
-        ] {
-            if let Some(s) = status_field(status, field)? {
-                let marker = s.strip_suffix(".md").unwrap_or(s);
-                let marker = marker
-                    .strip_prefix(sep)
-                    .or_else(|| marker.strip_prefix('.'))
-                    .unwrap_or(marker);
-                ensure!(
-                    !marker.is_empty()
-                        && !marker.contains(['/', '\\'])
-                        && marker.split(sep).all(|s| !s.is_empty()),
-                    "invalid status.{field}"
-                );
-                rules.push(Rule {
-                    marker: marker.into(),
-                    class,
-                    source: format!("status.{field}"),
-                    priority: 0,
-                });
-            } else {
-                rules.push(Rule {
-                    marker: class.into(),
-                    class,
-                    source: "defaults".into(),
-                    priority: 2,
-                });
-            }
-        }
-        let warp = WarpPolicy::load_groups(&boundary)?;
-        for (group, suffixes) in [
-            ("active", warp.active),
-            ("complete", warp.complete),
-            ("interesting", warp.interesting),
-            ("blocked", warp.blocked),
-        ] {
-            // Only configured groups extend the status vocabulary.
-            if warp.field_sources[group] == "defaults" {
-                continue;
-            }
-            for suffix in suffixes {
-                rules.push(Rule {
-                    marker: suffix.replace('.', &sep.to_string()),
-                    class: group,
-                    source: format!("warp.suffixes.{group}"),
-                    priority: 1,
-                });
-            }
-        }
+        let rules = settings.rules(sep)?;
         let exclude = warp_discovery::load_recursive_exclusions(&boundary)?;
         Ok(Self {
             boundary,
@@ -207,39 +116,7 @@ impl Scope {
 
     fn record(&self, path: &Path) -> Option<Record> {
         let stem = path.file_name()?.to_str()?.strip_suffix(".md")?;
-        let (name, ending) = stem.rsplit_once(self.sep)?;
-        if stem.split(self.sep).any(str::is_empty) {
-            return None;
-        }
-        let mut matches: Vec<_> = self
-            .rules
-            .iter()
-            .filter(|r| {
-                stem.strip_suffix(&r.marker)
-                    .is_some_and(|s| s.ends_with(self.sep))
-            })
-            .collect();
-        matches.sort_by_key(|r| (r.priority, std::cmp::Reverse(r.marker.len())));
-        let (name, marker, class, source) = if let Some(rule) = matches.first() {
-            let tied: Vec<_> = matches
-                .iter()
-                .take_while(|r| r.priority == rule.priority && r.marker == rule.marker)
-                .collect();
-            let ambiguous = tied.iter().any(|r| r.class != rule.class);
-            (
-                stem.strip_suffix(&rule.marker)?.strip_suffix(self.sep)?,
-                rule.marker.as_str(),
-                if ambiguous { "ambiguous" } else { rule.class },
-                tied.iter()
-                    .map(|r| r.source.as_str())
-                    .collect::<Vec<_>>()
-                    .join(","),
-            )
-        } else if self.designated {
-            (name, ending, "observed", "observed_ending".into())
-        } else {
-            return None;
-        };
+        let (name, marker, class, source) = self.rules.classify(stem, self.designated)?;
         let segments = name.split(self.sep).map(str::to_owned).collect();
         Some(Record {
             segments,

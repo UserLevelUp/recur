@@ -1,0 +1,35 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo test --locked --test tree_prefixes --test reveal_profiles",
+  "project": "recur",
+  "configuration": "Locked Rust test build",
+  "platform": "win32",
+  "executed_at_unix": 1796858161,
+  "result_artifact": "warps/main.command.status.orientation.observations/marker-help/regression-tests.result.json",
+  "result_fingerprint": "fnv1a64:00fab3d897144b04",
+  "source": {
+    "revision": "cc7f1e34731471dee788c3ebc684f09db1b199a8",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "src/main.rs": "fnv1a64:73ae3411d6c7fb0b",
+      "src/main_command_reveal_impl.rs": "fnv1a64:9669d2e810b615be",
+      "src/main_command_status_impl.rs": "fnv1a64:1b1367125e0e4241",
+      "src/main_command_tree_impl.rs": "fnv1a64:1a8915bae38ded32",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/reveal_artifact.rs": "fnv1a64:4529f6f2d7d20ee7",
+      "src/reveal_profiles.rs": "fnv1a64:ff896c7adc8c5e75",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/tree_prefixes.rs": "fnv1a64:bee8a4662a83fc14",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "tests/reveal_profiles.rs": "fnv1a64:5ceb2cf48be59f98",
+      "tests/tree_prefixes.rs": "fnv1a64:686970ec81e49acd",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/marker-help/regression-tests.log.txt": "fnv1a64:c47a93159a9304f5",
+      "warps/main.command.status.orientation.observations/regression-tests.log.txt": "fnv1a64:ad13b14e98e38d4b"
+    }
+  }
+}

@@ -30,9 +30,9 @@ mod main_command_merge_impl;
 mod main_command_psyche_impl;
 mod main_command_related_impl;
 use recur::reveal_query as main_command_reveal_impl;
-mod main_command_status_impl;
 mod main_command_stats_impl;
 mod main_command_stats_stdin;
+mod main_command_status_impl;
 mod main_command_trace_id_impl;
 mod main_command_trace_impl;
 mod main_command_trace_stats_impl;
@@ -98,7 +98,12 @@ enum Commands {
     ///   git diff --name-only | recur files "**" --stdin
     Files {
         /// Hierarchical pattern to match (e.g., "Module.SubModule.*")
-        pattern: String,
+        #[arg(required_unless_present = "marker")]
+        pattern: Option<String>,
+
+        /// Filter by the exact Eventness marker before the extension (use --marker todo for main.sound.todo.md)
+        #[arg(long)]
+        marker: Option<String>,
 
         /// Root directory to search
         #[arg(short = 'd', long, default_value = ".")]
@@ -183,6 +188,10 @@ enum Commands {
     Tree {
         /// Base name to expand; omit to list root prefixes (same as --pre)
         base: Option<String>,
+
+        /// Filter by the exact Eventness marker before the extension (use --marker todo for main.sound.todo.md)
+        #[arg(long)]
+        marker: Option<String>,
 
         /// Condense immediate prefixes instead of expanding all descendants
         #[arg(long, visible_alias = "pre")]
@@ -773,7 +782,13 @@ fn main() {
         return;
     }
 
-    let cli = Cli::parse();
+    if let Err(e) = run(Cli::parse()) {
+        eprintln!("Error: {}", e);
+        process::exit(2);
+    }
+}
+
+fn run(cli: Cli) -> anyhow::Result<()> {
     let fallback_separator = CliSeparatorPolicy::parse_cli_separators(&cli.sep)
         .last()
         .copied()
@@ -786,9 +801,10 @@ fn main() {
     // Get --show-sep flag
     let show_sep = cli.show_sep;
 
-    let result = match cli.command {
+    match cli.command {
         Commands::Files {
             pattern,
+            marker,
             dir,
             ext,
             ignore_case,
@@ -798,10 +814,13 @@ fn main() {
             paths,
             stdin,
         } => {
-            let command_separators = CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
-            let separator = command_separators.last().copied().unwrap_or('.');
-
-            // Use multi-separator if multiple separators or new flags are present
+            let explicit = CliSeparatorPolicy::parse_explicit_separators(&cli.sep);
+            let filter = recur::filename_marker::MarkerFilter::load(&dir, marker, &explicit)?;
+            let pattern = pattern.unwrap_or_else(|| "**".into());
+            let mut separators = CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
+            if let (Some(filter), [sep]) = (&filter, separators.as_mut_slice()) {
+                *sep = filter.separator(&dir, *sep);
+            }
             if paths {
                 let conflict = [
                     (count, "--count"),
@@ -822,10 +841,11 @@ fn main() {
                         min_depth,
                         max_depth,
                         stdin,
-                        &command_separators,
+                        &separators,
+                        filter.as_ref(),
                     )
                 }
-            } else if command_separators.len() > 1 || replace_default.is_some() || show_sep {
+            } else {
                 main_command_files_impl::execute_with_separators(
                     pattern,
                     dir,
@@ -835,25 +855,12 @@ fn main() {
                     max_depth,
                     count,
                     stdin,
-                    command_separators.clone(),
+                    separators,
                     replace_default,
                     show_sep,
                     cli.json,
                     cli.color,
-                )
-            } else {
-                main_command_files_impl::execute(
-                    pattern,
-                    dir,
-                    ext,
-                    ignore_case,
-                    min_depth,
-                    max_depth,
-                    count,
-                    stdin,
-                    separator,
-                    cli.json,
-                    cli.color,
+                    filter.as_ref(),
                 )
             }
         }
@@ -886,6 +893,7 @@ fn main() {
         }
         Commands::Tree {
             base,
+            marker,
             prefixes,
             show_dirs,
             dir,
@@ -894,12 +902,14 @@ fn main() {
             ascii,
             stdin,
         } => {
+            let explicit = CliSeparatorPolicy::parse_explicit_separators(&cli.sep);
+            let filter = recur::filename_marker::MarkerFilter::load(&dir, marker, &explicit)?;
             if prefixes || base.is_none() {
                 main_command_tree_impl::execute_prefixes(
                     recur::tree_prefixes::PrefixOptions {
                         root: dir,
                         base,
-                        separators: CliSeparatorPolicy::parse_explicit_separators(&cli.sep),
+                        separators: explicit,
                         display_separator: replace_default,
                         max_depth: depth,
                         show_dirs,
@@ -909,6 +919,7 @@ fn main() {
                     show_sep,
                     !ascii,
                     cli.json,
+                    filter.as_ref(),
                 )
             } else {
                 let base = base.expect("BASE is present in the recursive branch");
@@ -927,31 +938,24 @@ fn main() {
                         replace_default,
                         show_sep,
                         cli.json,
+                        filter.as_ref(),
                     )
                 } else {
                     let command_separators =
                         CliSeparatorPolicy::resolve_command_separators(&cli.sep, &dir);
-                    let separator = command_separators.last().copied().unwrap_or('.');
-
-                    // Use multi-separator if multiple separators or new flags are present
-                    if command_separators.len() > 1 || replace_default.is_some() || show_sep {
-                        main_command_tree_impl::execute_with_separators(
-                            base,
-                            dir,
-                            depth,
-                            count,
-                            !ascii,
-                            stdin,
-                            command_separators.clone(),
-                            replace_default,
-                            show_sep,
-                            cli.json,
-                        )
-                    } else {
-                        main_command_tree_impl::execute(
-                            base, dir, depth, count, !ascii, stdin, separator, cli.json,
-                        )
-                    }
+                    main_command_tree_impl::execute_with_separators(
+                        base,
+                        dir,
+                        depth,
+                        count,
+                        !ascii,
+                        stdin,
+                        command_separators,
+                        replace_default,
+                        show_sep,
+                        cli.json,
+                        filter.as_ref(),
+                    )
                 }
             }
         }
@@ -1011,7 +1015,9 @@ fn main() {
             )
         }
         Commands::Status(mut args) => {
-            args.separator = CliSeparatorPolicy::parse_explicit_separators(&cli.sep).last().copied();
+            args.separator = CliSeparatorPolicy::parse_explicit_separators(&cli.sep)
+                .last()
+                .copied();
             main_command_status_impl::execute(args, cli.json)
         }
         Commands::Stats {
@@ -1304,10 +1310,5 @@ fn main() {
             cli.json,
             cli.color,
         ),
-    };
-
-    if let Err(e) = result {
-        eprintln!("Error: {}", e);
-        process::exit(2);
     }
 }

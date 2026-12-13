@@ -1,0 +1,29 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo test --locked --bin recur main_command_status_impl::tests::inventory",
+  "project": "recur",
+  "configuration": "Locked Rust test build",
+  "platform": "win32",
+  "executed_at_unix": 1796858141,
+  "result_artifact": "warps/main.command.status.orientation.observations/marker-help/inventory-tests.result.json",
+  "result_fingerprint": "fnv1a64:46a20734d19fcdff",
+  "source": {
+    "revision": "cc7f1e34731471dee788c3ebc684f09db1b199a8",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:6f67cabbe427fd4f",
+      "Cargo.toml": "fnv1a64:d52a97a97a4a3e02",
+      "src/main.rs": "fnv1a64:73ae3411d6c7fb0b",
+      "src/main_command_status_impl.rs": "fnv1a64:1b1367125e0e4241",
+      "src/main_command_status_tests.rs": "fnv1a64:c4b8eb7d9fb0577b",
+      "src/project_config.rs": "fnv1a64:0919af848df58dcc",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/inventory-tests.log.txt": "fnv1a64:b7c6475aa7d8780f",
+      "warps/main.command.status.orientation.observations/marker-help/inventory-tests.log.txt": "fnv1a64:9a30ff0f865f9cb7"
+    }
+  }
+}

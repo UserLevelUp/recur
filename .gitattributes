@@ -180,3 +180,7 @@
 /README.CORE.IMPROVEMENT37.md text eol=lf
 /demos/game-of-life/demo.life.replay.jl text eol=lf
 /julia-tests/main.demo.game-of-life.test.jl text eol=lf
+
+# Shared filename marker inputs used by status, tree and files.
+/src/filename_marker.rs text eol=lf
+/tests/filename_markers.rs text eol=lf

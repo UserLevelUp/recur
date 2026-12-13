@@ -2,6 +2,7 @@
 //!
 //! This module maps to hierarchical name: main.command.tree.impl
 
+use recur::filename_marker::MarkerFilter;
 use recur::parser::{HierarchicalName, HierarchyPattern};
 use recur::r#trait::read_resolved_paths_from_stdin;
 use recur::search::{FileSearcher, SearchOptions};
@@ -16,13 +17,14 @@ pub fn execute_prefixes(
     show_sep: bool,
     unicode: bool,
     json: bool,
+    marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     let input = if stdin {
         Some(read_resolved_paths_from_stdin(&options.root)?)
     } else {
         None
     };
-    let report = recur::tree_prefixes::collect(&options, input)?;
+    let report = recur::tree_prefixes::collect_with_marker(&options, input, marker)?;
     if json || !atty::is(atty::Stream::Stdout) {
         println!("{}", serde_json::to_string_pretty(&report)?);
     } else {
@@ -44,6 +46,7 @@ pub fn execute_configured(
     replace_default: Option<char>,
     show_sep: bool,
     json: bool,
+    marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     let cwd = std::env::current_dir()?;
     let lookup_dir = cwd.join(&dir);
@@ -59,12 +62,14 @@ pub fn execute_configured(
             replace_default,
             show_sep,
             json,
+            marker,
         );
     };
     let query_separator = if base.contains('.') {
         '.'
     } else {
-        config.separator_for_dir(&lookup_dir).unwrap_or('.')
+        let sep = config.separator_for_dir(&lookup_dir).unwrap_or('.');
+        marker.map_or(sep, |m| m.separator(&dir, sep))
     };
     let display_separator = replace_default.unwrap_or(query_separator);
     let candidates = if stdin {
@@ -83,6 +88,12 @@ pub fn execute_configured(
         let separator = config
             .separator_for_dir(absolute.parent().unwrap_or(&lookup_dir))
             .unwrap_or('.');
+        let separator = marker.map_or(separator, |m| {
+            m.separator(path.parent().unwrap_or(&dir), separator)
+        });
+        if marker.is_some_and(|m| !m.matches(&path, separator)) {
+            continue;
+        }
         let normalized_base = base.replace(query_separator, &separator.to_string());
         let pattern = HierarchyPattern::parse_with_separator(
             &format!("{normalized_base}{separator}**"),
@@ -120,27 +131,6 @@ pub fn execute_configured(
     Ok(())
 }
 
-pub fn execute(
-    base: String,
-    dir: PathBuf,
-    max_depth: Option<usize>,
-    show_count: bool,
-    unicode: bool,
-    stdin: bool,
-    separator: char,
-    mut json: bool,
-) -> anyhow::Result<()> {
-    // Auto-enable JSON when output is piped (not going to terminal)
-    if !json && !atty::is(atty::Stream::Stdout) {
-        json = true;
-    }
-
-    // For now, delegate to single-separator implementation
-    execute_single_separator(
-        base, dir, max_depth, show_count, unicode, stdin, separator, json,
-    )
-}
-
 /// Execute tree command with multiple separators support
 pub fn execute_with_separators(
     base: String,
@@ -153,6 +143,7 @@ pub fn execute_with_separators(
     replace_default: Option<char>,
     show_sep: bool,
     mut json: bool,
+    marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     // Auto-enable JSON when output is piped (not going to terminal)
     if !json && !atty::is(atty::Stream::Stdout) {
@@ -170,6 +161,7 @@ pub fn execute_with_separators(
             stdin,
             separators[0],
             json,
+            marker,
         );
     }
 
@@ -178,12 +170,20 @@ pub fn execute_with_separators(
     let mut file_separators: std::collections::HashMap<PathBuf, char> =
         std::collections::HashMap::new();
 
+    let input = stdin
+        .then(|| read_resolved_paths_from_stdin(&dir))
+        .transpose()?;
     for sep in &separators {
-        let files = find_files_for_separator(&base, &dir, max_depth, stdin, *sep)?;
+        let files = find_files_for_separator(&base, &dir, max_depth, input.as_deref(), *sep)?;
 
         for file in files {
-            file_separators.insert(file.clone(), *sep);
-            all_files.push(file);
+            if marker.is_some_and(|m| !m.matches(&file, *sep)) {
+                continue;
+            }
+            let first = file_separators.insert(file.clone(), *sep).is_none();
+            if first || marker.is_none() {
+                all_files.push(file);
+            }
         }
     }
 
@@ -264,7 +264,7 @@ fn find_files_for_separator(
     base: &str,
     dir: &PathBuf,
     max_depth: Option<usize>,
-    stdin: bool,
+    input: Option<&[PathBuf]>,
     separator: char,
 ) -> anyhow::Result<Vec<PathBuf>> {
     let normalized_base = normalize_pattern_for_separator(base, separator);
@@ -273,9 +273,9 @@ fn find_files_for_separator(
         separator,
     )?;
 
-    if stdin {
-        Ok(read_resolved_paths_from_stdin(dir)?
-            .into_iter()
+    if let Some(input) = input {
+        Ok(input
+            .iter()
             .filter(|p| {
                 if let Some(filename) = p.file_name().and_then(|n| n.to_str()) {
                     let name_without_ext = filename
@@ -288,6 +288,7 @@ fn find_files_for_separator(
                     false
                 }
             })
+            .cloned()
             .collect())
     } else {
         let options = SearchOptions {
@@ -340,12 +341,13 @@ fn execute_single_separator(
     stdin: bool,
     separator: char,
     json: bool,
+    marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     // Find all files starting with base (recursive).
     let pattern =
         HierarchyPattern::parse_with_separator(&format!("{}{}**", base, separator), separator)?;
 
-    let files = if stdin {
+    let mut files = if stdin {
         // Read paths from stdin and filter by pattern.
         read_resolved_paths_from_stdin(&dir)?
             .into_iter()
@@ -373,6 +375,9 @@ fn execute_single_separator(
         searcher.find(&pattern)
     };
 
+    if let Some(marker) = marker {
+        files.retain(|p| marker.matches(p, separator));
+    }
     if files.is_empty() {
         eprintln!("No files found starting with '{}'", base);
         process::exit(1);

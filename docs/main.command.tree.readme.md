@@ -2,6 +2,29 @@
 
 Command overview for `tree`.
 
+## Compare layers of recorded work
+
+`recur tree --marker todo --count` groups files marked `todo` by root prefix. Drill into a subject with `recur tree CreateWizard3.Tab --marker todo -d docs`. A marker selects the ending before the extension. The `todo` in `main.todo.notes.md` is an interior segment.
+
+To combine two layers from the same revision, run these commands from a project containing both markers under `main`.
+
+```powershell
+$todo = recur tree main --marker todo --json | Out-String
+$complete = recur tree main --marker complete --json | Out-String
+@($todo, $complete) | recur merge --stdin --base main --sep . --sep . --json
+```
+
+To see change over time, keep the two inputs and the revision for each capture. Compare the paths in each marker layer across revisions. With two checkouts, you can also compare the slices covered by their Warp receipts. In PowerShell, set `$olderRoot` and `$newerRoot` to the checkout directories, then run the same projection in both.
+
+```powershell
+$warp = 'main.command.status.orientation'
+$before = recur warp merge $warp -d $olderRoot --json | ConvertFrom-Json
+$after  = recur warp merge $warp -d $newerRoot --json | ConvertFrom-Json
+Compare-Object -ReferenceObject @($before.covered) -DifferenceObject @($after.covered)
+```
+
+`=>` identifies slices covered only in the newer checkout. Inspect `$after.gate_evidence` for their gates and receipt references. In the status Warp, the design checkpoint `6c881c9` covered the baseline slice, and the implemented Warp covered all five.
+
 ## Condensed prefix inventory
 
 ```powershell

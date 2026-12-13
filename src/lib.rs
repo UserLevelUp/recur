@@ -4,6 +4,7 @@
 
 pub mod capability_traits;
 pub mod companion_config_init;
+pub mod filename_marker;
 pub mod output;
 pub mod parser;
 pub mod project_config;
