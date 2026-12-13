@@ -1,6 +1,10 @@
 # Rust build artifacts
 /target/
 /target-package/
+# Generated Chocolatey packages are bound to a specific release archive.
+/choco/*.nupkg
+/.tmp/**/*.nupkg
+/artifacts/choco/*.nupkg
 **/*.rs.bk
 *.pdb
 
