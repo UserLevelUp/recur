@@ -418,7 +418,7 @@ mod tests {
         }
     }
 
-    use recur::parser::{HierarchicalName, HierarchyPattern};
+    use recur::parser::HierarchyPattern;
 
     #[test]
     fn filter_by_min_depth_respects_relative_depth() {

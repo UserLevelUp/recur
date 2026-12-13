@@ -381,3 +381,35 @@ fn literal_segments_survive_display_normalization_and_stdin_depth() {
     assert_eq!(c["counts"]["valid_files"], 0);
     assert_eq!(c["coverage"]["complete"], true);
 }
+
+#[test]
+fn downstream_reader_can_close_before_tree_output() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let dir = fixture();
+    for args in [vec!["tree", "--stdin"], vec!["tree", "main", "--stdin"]] {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_recur"))
+            .current_dir(dir.path())
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        // Close the output reader while the child is still waiting for input.
+        drop(child.stdout.take());
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(b"main.command.tree.readme.md\n")
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(output.stderr.is_empty());
+    }
+}

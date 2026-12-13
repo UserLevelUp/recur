@@ -7,6 +7,7 @@ use recur::parser::{HierarchicalName, HierarchyPattern};
 use recur::r#trait::read_resolved_paths_from_stdin;
 use recur::search::{FileSearcher, SearchOptions};
 use recur::tree::HierarchyTree;
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process;
 
@@ -26,14 +27,44 @@ pub fn execute_prefixes(
     };
     let report = recur::tree_prefixes::collect_with_marker(&options, input, marker)?;
     if json || !atty::is(atty::Stream::Stdout) {
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        emit(serde_json::to_string_pretty(&report)? + "\n")
     } else {
-        print!(
-            "{}",
-            recur::tree_prefixes::render(&report, count, show_sep, unicode)
-        );
+        emit(recur::tree_prefixes::render(
+            &report, count, show_sep, unicode,
+        ))
     }
-    Ok(())
+}
+
+// A pipeline consumer such as head may finish before we write the whole tree.
+fn emit(text: String) -> anyhow::Result<()> {
+    let mut output = io::stdout().lock();
+    match output
+        .write_all(text.as_bytes())
+        .and_then(|_| output.flush())
+    {
+        Err(e) if e.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        result => Ok(result?),
+    }
+}
+
+fn emit_tree(
+    tree: &HierarchyTree,
+    json: bool,
+    unicode: bool,
+    show_count: bool,
+) -> anyhow::Result<()> {
+    if json {
+        return emit(tree.to_json() + "\n");
+    }
+    let mut text = tree.to_string(unicode);
+    if show_count {
+        let stats = tree.stats();
+        text.push_str(&format!(
+            "\n{} files, {} directories (recursive)\n",
+            stats.total_files, stats.total_dirs
+        ));
+    }
+    emit(text)
 }
 
 pub fn execute_configured(
@@ -116,19 +147,12 @@ pub fn execute_configured(
     let normalized_base = base.replace(query_separator, &display_separator.to_string());
     let tree_base = tree_base_for_pattern(&normalized_base, display_separator);
     let tree = HierarchyTree::from_lane_paths(&tree_base, &files, display_separator, show_sep);
-    if json || !atty::is(atty::Stream::Stdout) {
-        println!("{}", tree.to_json());
-    } else {
-        print!("{}", tree.to_string(unicode));
-        if show_count {
-            let stats = tree.stats();
-            println!(
-                "\n{} files, {} directories (recursive)",
-                stats.total_files, stats.total_dirs
-            );
-        }
-    }
-    Ok(())
+    emit_tree(
+        &tree,
+        json || !atty::is(atty::Stream::Stdout),
+        unicode,
+        show_count,
+    )
 }
 
 /// Execute tree command with multiple separators support
@@ -242,21 +266,7 @@ pub fn execute_with_separators(
     let tree_base = tree_base_for_pattern(&normalized_base, tree_separator);
     let tree = HierarchyTree::from_paths_with_separator(tree_base, &tree_files, tree_separator);
 
-    if json {
-        println!("{}", tree.to_json());
-    } else {
-        print!("{}", tree.to_string(unicode));
-
-        if show_count {
-            let stats = tree.stats();
-            println!(
-                "\n{} files, {} directories (recursive)",
-                stats.total_files, stats.total_dirs
-            );
-        }
-    }
-
-    Ok(())
+    emit_tree(&tree, json, unicode, show_count)
 }
 
 /// Find files for a specific separator
@@ -386,21 +396,7 @@ fn execute_single_separator(
     let tree_base = tree_base_for_pattern(&base, separator);
     let tree = HierarchyTree::from_paths_with_separator(tree_base, &files, separator);
 
-    if json {
-        println!("{}", tree.to_json());
-    } else {
-        print!("{}", tree.to_string(unicode));
-
-        if show_count {
-            let stats = tree.stats();
-            println!(
-                "\n{} files, {} directories (recursive)",
-                stats.total_files, stats.total_dirs
-            );
-        }
-    }
-
-    Ok(())
+    emit_tree(&tree, json, unicode, show_count)
 }
 
 #[cfg(test)]
