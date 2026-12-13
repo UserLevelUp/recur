@@ -379,7 +379,14 @@ fn coordinator_waits_for_retry_backoff_and_stops_at_budget() {
     let root = fixture();
     let config = root.path().join(".recur/config.toml");
     let original = fs::read_to_string(&config).unwrap();
-    let host = "if (!(Test-Path first-attempt.marker)) { Set-Content first-attempt.marker seen; [Console]::Error.WriteLine('SERVICE_UNAVAILABLE'); exit 3 }; exit 0";
+    // Exercise relative file creation by the real PowerShell provider in each
+    // workspace. A broken cwd must not masquerade as a transient host error.
+    let host = concat!(
+        "$ErrorActionPreference = 'Stop'; ",
+        "if (!(Test-Path first-attempt.marker)) { ",
+        "Set-Content first-attempt.marker seen -NoNewline; ",
+        "[Console]::Error.WriteLine('SERVICE_UNAVAILABLE'); exit 3 }; exit 0"
+    );
     let policy = "\n[warp.dispatch.retry]\ndelay_seconds=2\nmax_delay_seconds=2\n[watch.dispatch]\npoll_seconds=1\n";
     fs::write(
         &config,
@@ -422,12 +429,16 @@ fn coordinator_waits_for_retry_backoff_and_stops_at_budget() {
     let records = wait(root.path());
     assert_eq!(records["attempts"].as_array().unwrap().len(), 4);
     for slice in ["a", "b"] {
+        let marker = root.path().join(slice).join("first-attempt.marker");
+        assert_eq!(fs::read_to_string(marker).unwrap(), "seen");
         let attempts: Vec<_> = records["attempts"]
             .as_array()
             .unwrap()
             .iter()
             .filter(|a| a["slice_id"] == slice)
             .collect();
+        assert_eq!(attempts.len(), 2, "unexpected retry count for {slice}");
+        assert_eq!(attempts[0]["agent_result"]["exit_code"], 3);
         assert_eq!(attempts[0]["failure"]["category"], "transient");
         assert_eq!(attempts[1]["state"], "produced");
         assert!(

@@ -804,6 +804,28 @@ fn now() -> u64 {
         .unwrap_or_default()
         .as_secs()
 }
+#[cfg(windows)]
+fn process_working_directory(cwd: &Path) -> &Path {
+    // Windows PowerShell's file provider cannot reliably create relative files
+    // under a verbatim drive path. Keep the canonical path for all validation,
+    // and only pass a shorter spelling to the child if it resolves identically.
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::{Component, Prefix};
+    if let Some(Component::Prefix(prefix)) = cwd.components().next() {
+        if matches!(prefix.kind(), Prefix::VerbatimDisk(_)) {
+            if let Some(plain) = cwd.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+                let path = Path::new(plain);
+                if path.as_os_str().encode_wide().count() < 260
+                    && path.canonicalize().as_deref().ok() == Some(cwd)
+                {
+                    return path;
+                }
+            }
+        }
+    }
+    cwd
+}
+
 fn run(
     invocation: &Invocation,
     cwd: &Path,
@@ -816,6 +838,8 @@ fn run(
     let out = fs::File::create(&stdout)?;
     let err = fs::File::create(&stderr)?;
     let mut cmd = Command::new(&invocation.program);
+    #[cfg(windows)]
+    let cwd = process_working_directory(cwd);
     cmd.args(&invocation.args)
         .current_dir(cwd)
         .stdout(out)
