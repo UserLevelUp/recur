@@ -1,11 +1,5 @@
 $ErrorActionPreference = 'Stop'
 
-$packageName = 'recur'
-
-Uninstall-BinFile -Name 'recur-git'
-Uninstall-BinFile -Name 'recur-watch'
-Uninstall-BinFile -Name 'recur-version'
-Uninstall-BinFile -Name 'recur-warp'
-Uninstall-BinFile -Name 'recur-lang'
-
-Uninstall-BinFile -Name 'recur-reveal'
+foreach ($binary in @('recur-git', 'recur-lang', 'recur-reveal', 'recur-trace-id', 'recur-version', 'recur-warp', 'recur-watch')) {
+    Uninstall-BinFile -Name $binary
+}

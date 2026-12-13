@@ -63,6 +63,7 @@ jobs:
             target/release-safe/recur-git.exe
             target/release-safe/recur-warp.exe
             target/release-safe/recur-reveal.exe
+            target/release-safe/recur-trace-id.exe
             target/release-safe/recur-lang.exe
             target/release-safe/recur-watch.exe
             target/release-safe/recur-version.exe
@@ -89,6 +90,7 @@ jobs:
             target/release-safe/recur-git
             target/release-safe/recur-warp
             target/release-safe/recur-reveal
+            target/release-safe/recur-trace-id
             target/release-safe/recur-lang
             target/release-safe/recur-watch
             target/release-safe/recur-version

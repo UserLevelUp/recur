@@ -49,9 +49,10 @@ Traditional tools (e.g., `grep`, `awk`, `find`) do not interpret these as *recur
 
 ## Installation
 
-**What you get:** Companion binaries for a complete toolset:
+The [0.2.8 release](https://github.com/UserLevelUp/recur/releases/tag/v0.2.8) bundles eight executables. Start with the core queries. Each companion adds an optional workflow.
 
 - **`recur`** - Core hierarchy tool (pure, no Git dependencies)
+- **`recur-trace-id`** - Project preferences for trace inventory and source context
 - **`recur-git`** - Git workflow extension (checkpoint tracking, dogfooding)
   - recur-git depends on existing git binaries to already be installed
 - **`recur-lang`** - Confirmation-gated, receipt-backed Recur Lang Warp companion
@@ -60,11 +61,7 @@ Traditional tools (e.g., `grep`, `awk`, `find`) do not interpret these as *recur
 - **`recur-watch`** - Active watcher/subscription runner that writes watcher status
 - **`recur-version`** - Artifact snapshot/manifest writer for version-eventness lanes
 
-### From Cargo (crates.io)
-
-```bash
-cargo install recur
-```
+Try `recur trace-id "main.**"` before setup. Use `recur-trace-id init --dry-run` to preview companion preferences. Shared settings and companion preferences live in `.recur/config.toml`.
 
 ### From source (local checkout)
 ```bash
@@ -76,24 +73,35 @@ The binaries will be installed to Cargo's bin folder. If `recur` is not found, a
 - Windows: `%USERPROFILE%\.cargo\bin`
 - macOS/Linux: `~/.cargo/bin`
 
-### Debian/Ubuntu
+### Ubuntu 24.04 (amd64)
+Download the [Debian package](https://github.com/UserLevelUp/recur/releases/download/v0.2.8/recur_0.2.8-1_amd64.deb), then run the following in the download directory.
+
 ```bash
-# Coming soon
-sudo apt install recur
+sudo apt install ./recur_0.2.8-1_amd64.deb
+recur --version
 ```
 
 ### Windows (Chocolatey)
 ```powershell
 choco install recur
+# For an existing Chocolatey installation
+choco upgrade recur
+recur --version
 ```
 
-### Arch Linux
-```bash
-# Coming soon (AUR)
-yay -S recur
-```
+Chocolatey may show an earlier version during community review. You can also download the Windows x64 ZIP from [GitHub Releases](https://github.com/UserLevelUp/recur/releases/tag/v0.2.8), extract it and add its folder to PATH.
 
 ## Quick Start
+
+From your project directory, try these read-only commands before setup.
+
+```bash
+recur tree                 # List base prefixes
+recur status               # Count paths by filename marker
+recur reveal               # Discover local guidance
+```
+
+If the tree lists `main`, run `recur tree main`. A `complete` marker describes a filename. Use `recur warp evidence` to inspect verification records.
 
 > **Important:** `recur` searches directories recursively.
 > Run it from your project/solution root (or pass `-d <path>`) so you only scan relevant files.

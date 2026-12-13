@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tarfile
+import tempfile
 import tomllib
 import zipfile
 
@@ -19,6 +20,8 @@ def digest(path):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Package verification requires Python assertions. Run without -O.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -32,14 +35,21 @@ def main():
         assert os.environ["GITHUB_REF_NAME"] == f"v{version}", "Tag/Cargo version mismatch"
     windows = args.platform == "windows"
     assert windows == (os.name == "nt"), "Smoke tests must run natively"
-    names = sorted(item["name"] + (".exe" if windows else "") for item in cargo["bin"])
-    assert len(names) == 7
+    binaries = sorted(item["name"] for item in cargo["bin"])
+    assert binaries and len(set(binaries)) == len(binaries), "Expected unique Cargo binaries"
+    deb_assets = cargo["package"]["metadata"]["deb"]["assets"]
+    deb_bins = sorted(Path(src).name for src, dest, _ in deb_assets if dest == "usr/bin/")
+    assert deb_bins == binaries, f"Debian binaries {deb_bins} differ from Cargo {binaries}"
+    names = [binary + (".exe" if windows else "") for binary in binaries]
+    for name in names:
+        path = args.bin_dir / name
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise SystemExit(f"Missing or non-executable Cargo binary: {path}")
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     stage = output / f"{args.platform}-staging"
     extracted = output / f"{args.platform}-extracted"
-    fixture = output / f"{args.platform}-fixture"
-    for directory in [stage, extracted, fixture]:
+    for directory in [stage, extracted]:
         directory.mkdir(exist_ok=True)
     for name in names:
         shutil.copy2(args.bin_dir / name, stage / name)
@@ -64,9 +74,25 @@ def main():
             package.extractall(extracted, filter="data")
     for name in expected:
         assert digest(stage / name) == digest(extracted / name)
+    with tempfile.TemporaryDirectory(dir=output, prefix=f"{args.platform}-fixture-") as temp:
+        before, smoke = smoke_test(root, Path(temp), extracted, binaries, version, windows)
+    report = {"schema": "recur-lang-package-smoke-v1", "version": version, "platform": platform,
+              "archive": archive.name, "sha256": digest(archive),
+              "files": {name: digest(extracted / name) for name in sorted(expected)},
+              "source_inputs": before, "read_only_inventory": "unchanged", "smoke": smoke}
+    receipt = output / f"{args.platform}-package-smoke.json"
+    receipt.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"PASS {archive.name}: {len(binaries)} binaries; extracted help/version, pure queries, companion dry run")
+    print(f"SHA256 {report['sha256']}")
+    print(f"Receipt: {receipt}")
+
+
+def smoke_test(root, fixture, extracted, binaries, version, windows):
     for filename in ["main.lang.algorithm-lab.recur", "main.lang.skippy-watch-coordination.recur"]:
         shutil.copy2(root / "demos/main.lang" / filename, fixture / filename)
     (fixture / "persona.packaged.recur.md").write_text("artifact.type = persona\nverify = do-not-execute\n", encoding="utf-8")
+    record = "example.sound.todo.md"
+    (fixture / record).write_text("defines: example.sound.mix\n", encoding="utf-8")
     before = {p.name: digest(p) for p in fixture.iterdir()}
     smoke = []
 
@@ -77,10 +103,19 @@ def main():
         smoke.append({"binary": binary, "arguments": arguments, "exit_code": result.returncode, "result": value})
         return value
 
-    for name in names:
-        binary = name.removesuffix(".exe")
+    for binary in binaries:
         assert version in run(binary, "--version")
         assert "Usage:" in run(binary, "--help")
+    result = run("recur", "tree", "--json", structured=True)
+    assert result["coverage"]["complete"]
+    assert any(row["name"] == "example" and row["file_count"] == 1 for row in result["prefixes"])
+    result = run("recur", "status", "--json", structured=True)
+    assert result["coverage"]["complete"] and result["record_count"] == 1
+    assert result["rows"][0]["sample_path"] == record
+    assert result["rows"][0]["markers"][0]["marker"] == "todo"
+    result = run("recur-trace-id", "inventory", "example.sound.**", "--json", structured=True)
+    assert result["complete"] and len(result["ids"]) == 1
+    assert result["ids"][0]["id"] == "example.sound.mix" and result["ids"][0]["files"] == [record]
     run("recur", "lang", "--help")
     result = run("recur", "lang", "show", "main.lang.algorithm-lab.recur", "--scope", "merge.f", "--json", structured=True)
     assert result["header"][0]["input"]["canonical_identity"] == "bubble.o(b)"
@@ -97,15 +132,7 @@ def main():
     assert result["state"] == "ready" and result["execution"] == "not-run"
     assert len(result["sources"]) == 1 and result["sources"][0]["hash"].startswith("sha256:")
     assert before == {p.name: digest(p) for p in fixture.iterdir()}, "Smoke test mutated its source root"
-    report = {"schema": "recur-lang-package-smoke-v1", "version": version, "platform": platform,
-              "archive": archive.name, "sha256": digest(archive),
-              "files": {name: digest(extracted / name) for name in sorted(expected)},
-              "source_inputs": before, "read_only_inventory": "unchanged", "smoke": smoke}
-    receipt = output / f"{args.platform}-package-smoke.json"
-    receipt.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"PASS {archive.name}: seven binaries; extracted help/version, pure queries, companion dry run")
-    print(f"SHA256 {report['sha256']}")
-    print(f"Receipt: {receipt}")
+    return before, smoke
 
 
 if __name__ == "__main__":

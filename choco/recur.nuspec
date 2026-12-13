@@ -6,14 +6,10 @@
     <title>Recur</title>
     <authors>User Level Up Contributors</authors>
     <owners>userlevelup</owners>
-    <summary>Trace hierarchy deltas across code, docs, and workflow state</summary>
-    <description><![CDATA[**recur** helps developers find deltas in hierarchical structures without standing up a database. The 0.2.5 package line made meaningful file names practical for comparing related work; 0.2.6 clarified folders as traceable hierarchy maps; 0.2.7 emphasized traceability across structure, state, and related work.
+    <summary>Explore project hierarchies, recorded work and trace IDs across code and documents</summary>
+    <description><![CDATA[**Recur** searches hierarchically named files and identifiers using dot-separated or custom naming conventions.
 
-Version 0.2.8 carries that curve into a broader eventness workflow: reveal capsules for resuming context, psyche/status inspection, trace-id and trace-stats analysis, flatten/merge composition, pure `recur watch` queries over `recur-watch` state, pure `recur version` queries over artifact manifests written by `recur-version`, and self-reporting Warp bubble composition with confirmation-gated Slice completion through `recur-warp`.
-
-At its core, **recur** is a command-line tool for working with hierarchically named code, docs, generated artifacts, and identifiers whose names encode structure using dot-separated or custom conventions.
-
-While tools like `grep` and `ripgrep` excel at fast text matching, they treat results as flat lists. `recur` complements them by understanding hierarchy, so you can search, navigate, compare, and analyze related work as a structured system.
+In a project directory, start with `recur tree` to see common prefixes. Use `recur status` to see which files carry lifecycle markers such as `todo` or `complete`. A marker records a naming convention. Use `recur warp evidence` to inspect recorded verification separately.
 
 ## Features
 - Hierarchy-aware pattern matching with `*` and `**` wildcards
@@ -26,22 +22,22 @@ While tools like `grep` and `ripgrep` excel at fast text matching, they treat re
 - Watcher-state queries through pure `recur watch`
 - Artifact version policy, manifest, and history queries through pure `recur version`
 - Scoped Recur Lang header/body/footer views and static dependency checks through pure `recur lang`
-- Bundled companions: `recur-git`, `recur-watch`, `recur-version`, `recur-warp`, `recur-lang`, and `recur-reveal`
+- Seven bundled companions including `recur-trace-id` for project-specific trace inspection
 - JSON output for tooling integration
 
 ## Commands
 - `recur init` - initialize or analyze `.recur/config.toml`
-- `recur reveal` - surface lane-local `*.recur.md` context capsules
-- `recur psyche` - inspect project eventness/status documents
-- `recur watch` - list, filter, and explain active watcher state
+- `recur reveal` - list available guidance, skills, personas, and Warp capsules
+- `recur status` - group recorded paths by subject and filename marker
+- `recur psyche` - inspect the project agent vault
+- `recur watch` - inspect recorded watcher state
 - `recur version` - inspect artifact version policy, manifests, and preserved history
 - `recur warp map|merge|status` - inspect target Slice maps and composed completion coverage
 - `recur warp` or `recur warp list` - discover remaining bubbles (`--all` includes completed bubbles)
-- `recur lang list|show|report|check` - discover and inspect bounded WIR1/CIR1 fragments; bindings are never executed
-- `recur-lang warp` - dry-run or confirm a receipt-bound Warp transition; opinionated language behavior belongs to this companion
+- `recur lang list|show|report|check` - inspect WIR1/CIR1 fragments and dependencies without executing bindings
 - `recur files` - find files by hierarchical pattern
 - `recur find` - search text within a hierarchy scope
-- `recur tree` - visualize hierarchy as a tree
+- `recur tree` - list root prefixes or expand a selected branch
 - `recur related` - find sibling files
 - `recur children` - find child files
 - `recur id` - search for hierarchical identifiers
@@ -52,9 +48,14 @@ While tools like `grep` and `ripgrep` excel at fast text matching, they treat re
 - `recur merge` - merge results across separators
 - `recur flatten` - flatten structured files (XML, JSON) into hierarchical dot-paths
 - `recur trait` - manage project trait config (`list`, `get`, `set` in `.recur/config.toml`)
-- `recur trace-id` - trace a hierarchical identifier through files; classify as define/produce/consume/trigger
+- `recur trace-id PATTERN` - find matching paths and add a scope to inspect declarations and relationships
 - `recur trace-stats` - call-graph metrics: direct, transitive, circular, depth, risk
-- `recur-git checkpoint` - capture parallel-lane git/todo checkpoints
+
+## Companion commands
+- `recur-git checkpoint --snapshot` - capture Git and project checkpoints
+- `recur-lang warp` - dry-run or confirm a receipt-bound Warp transition
+- `recur-reveal next` - prepare a context packet without executing it
+- `recur-trace-id init|inventory|context` - configure project defaults, list IDs or inspect source context
 - `recur-watch` - run the active watch/subscription loop and write ACK/NAK status records
 - `recur-version` - save artifact snapshots, update manifests, and write ACK/NAK status records
 - `recur-warp complete` - dry-run or confirm one contract-bound accepted Slice completion layer
@@ -67,12 +68,14 @@ Named as a quiet tribute to Dennis M. Ritchie's early work on recursive program 
     <docsUrl>https://github.com/UserLevelUp/recur#readme</docsUrl>
     <releaseNotes>https://github.com/UserLevelUp/recur/releases</releaseNotes>
     <iconUrl>https://cdn.jsdelivr.net/gh/UserLevelUp/recur@main/choco/recur-icon.svg</iconUrl>
-    <tags>search grep hierarchy recursive tree cli developer-tools rust flatten xml json call-graph config git checkpoint trace eventness identifier version manifest history warp</tags>
+    <tags>search grep hierarchy recursive tree cli developer-tools rust flatten xml json call-graph config git checkpoint trace trace-id eventness status reveal version manifest history warp</tags>
     <licenseUrl>https://github.com/UserLevelUp/recur/blob/main/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <packageSourceUrl>https://github.com/UserLevelUp/recur/tree/main/choco</packageSourceUrl>
   </metadata>
   <files>
-    <file src="tools\**" target="tools" />
+    <file src="tools\chocolateyInstall.ps1" target="tools" />
+    <file src="tools\chocolateyUninstall.ps1" target="tools" />
+    <file src="tools\LICENSE.txt" target="tools" />
   </files>
 </package>
