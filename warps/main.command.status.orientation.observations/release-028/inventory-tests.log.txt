@@ -1,0 +1,37 @@
+cargo +1.85.0 test --locked --bin recur main_command_status_impl::tests::inventory
+   Compiling recur v0.2.8 (C:\src\recur)
+warning: a method with this name may be added to the standard library in the future
+   --> src\watch_eventness.rs:418:10
+    |
+418 |     file.try_lock_shared()
+    |          ^^^^^^^^^^^^^^^
+    |
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+    = help: call with fully qualified syntax `try_lock_shared(...)` to keep using the current method
+    = note: `#[warn(unstable_name_collisions)]` on by default
+
+warning: `recur` (lib) generated 1 warning
+warning: variant `Element` is never constructed
+  --> src\main_command_flatten_impl.rs:32:5
+   |
+31 | pub enum EntryKind {
+   |          --------- variant in this enum
+32 |     Element,
+   |     ^^^^^^^
+   |
+   = note: `EntryKind` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: `recur` (bin "recur" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.14s
+     Running unittests src\main.rs (target\lang-1.85\debug\deps\recur-ce2f5d5c2f3589c9.exe)
+
+running 4 tests
+test main_command_status_impl::tests::inventory::read_failure_reports_partial ... ok
+test main_command_status_impl::tests::inventory::counts_files_even_when_body_reads_are_denied ... ok
+test main_command_status_impl::tests::inventory::filters_and_attention_order_before_presentation ... ok
+test main_command_status_impl::tests::inventory::omissions_excluded_noise_and_partial_empty ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 91 filtered out; finished in 0.34s
+

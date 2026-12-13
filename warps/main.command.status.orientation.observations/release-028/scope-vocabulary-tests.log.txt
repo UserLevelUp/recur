@@ -1,0 +1,36 @@
+cargo +1.85.0 test --locked --bin recur main_command_status_impl::tests::vocabulary
+    Blocking waiting for file lock on build directory
+warning: a method with this name may be added to the standard library in the future
+   --> src\watch_eventness.rs:418:10
+    |
+418 |     file.try_lock_shared()
+    |          ^^^^^^^^^^^^^^^
+    |
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+    = help: call with fully qualified syntax `try_lock_shared(...)` to keep using the current method
+    = note: `#[warn(unstable_name_collisions)]` on by default
+
+warning: `recur` (lib) generated 1 warning
+warning: variant `Element` is never constructed
+  --> src\main_command_flatten_impl.rs:32:5
+   |
+31 | pub enum EntryKind {
+   |          --------- variant in this enum
+32 |     Element,
+   |     ^^^^^^^
+   |
+   = note: `EntryKind` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: `recur` (bin "recur" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.23s
+     Running unittests src\main.rs (target\lang-1.85\debug\deps\recur-ce2f5d5c2f3589c9.exe)
+
+running 3 tests
+test main_command_status_impl::tests::vocabulary::unconfigured_fallback_and_observed_endings ... ok
+test main_command_status_impl::tests::vocabulary::explicit_boundaries_and_missing_lane ... ok
+test main_command_status_impl::tests::vocabulary::literal_compound_and_ambiguous_classification ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.02s
+

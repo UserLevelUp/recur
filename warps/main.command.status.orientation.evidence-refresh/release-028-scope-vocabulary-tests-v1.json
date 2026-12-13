@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "release-028-scope-vocabulary-tests-v1",
+  "map": "warps/main.command.status.orientation.warp-map.json",
+  "warp_id": "main.command.status.orientation",
+  "bubble_uuid": "01a25c17-c6eb-7b60-894e-b8566fb53ac4",
+  "slice_id": "scope-vocabulary",
+  "contract_hash": "sha256:c49dd332ce1df262ec9aa53f091b4b7408abd99590d90f0325908751dce70b5c",
+  "policy_hash": "fnv1a64:0888d6b9efb6b613",
+  "layer": "warps/main.command.status.orientation.scope-vocabulary.verified-v1.warp-layer.json",
+  "layer_hash": "fnv1a64:8fe64a62e8de9c2a",
+  "gate": "scope-vocabulary-tests",
+  "from_reference": "evidence:warps/main.command.status.orientation.observations/tree-files-marker/scope-vocabulary-tests.evidence.json",
+  "from_hash": "fnv1a64:e6f0f4169bd7bdbe",
+  "to_reference": "evidence:warps/main.command.status.orientation.observations/release-028/scope-vocabulary-tests.evidence.json",
+  "to_hash": "fnv1a64:53e8cace55ea16f0",
+  "reason": "Rechecked recorded status after the 0.2.8 packaging metadata and tree output changes."
+}
