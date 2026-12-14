@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.release.security-029.project-writes",
+  "slice_id": "checkpoint",
+  "contract_hash": "sha256:925428c94620be1283b03054998716c886b0aa62ab6cb1038bd5cb960a757e72",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:cc8fc370b6478ec4e15287cc0a3598e7817540a8da3edde1b306b4a2b53b2671",
+  "evidence": {
+    "checkpoint-cli": [
+      "evidence:warps/main.release.security-029.project-writes.observations/checkpoint-cli-v1.evidence.json"
+    ]
+  },
+  "reason": null
+}

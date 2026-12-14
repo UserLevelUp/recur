@@ -6,6 +6,7 @@ use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use walkdir::WalkDir;
 
@@ -297,9 +298,9 @@ impl RecurConfig {
 
 // Check each component before reading TOML. A broken link or an inaccessible
 // config is an error, never permission to initialize an ancestor instead.
-pub(crate) fn checked_config(project: &Path) -> Result<Option<PathBuf>> {
+fn checked_vault_file(project: &Path, filename: &str) -> Result<Option<PathBuf>> {
     let mut path = project.to_path_buf();
-    for name in [RECUR_DIR, CONFIG_FILE] {
+    for name in [RECUR_DIR, filename] {
         path.push(name);
         match fs::symlink_metadata(&path) {
             Ok(_) => {}
@@ -309,15 +310,19 @@ pub(crate) fn checked_config(project: &Path) -> Result<Option<PathBuf>> {
         path = path.canonicalize()?;
         ensure!(
             path.starts_with(project),
-            "Configuration escapes project root"
+            "Configuration escapes project root: {filename}"
         );
         if name == RECUR_DIR {
             ensure!(path.is_dir(), ".recur must be a directory");
         } else {
-            ensure!(path.is_file(), "Configuration must be a regular file");
+            ensure!(path.is_file(), "{filename} must be a regular file");
         }
     }
     Ok(Some(path))
+}
+
+fn checked_config(project: &Path) -> Result<Option<PathBuf>> {
+    checked_vault_file(project, CONFIG_FILE)
 }
 
 pub(crate) fn select_config(root: &Path, local: bool) -> Result<(&Path, Option<PathBuf>)> {
@@ -331,8 +336,9 @@ pub(crate) fn select_config(root: &Path, local: bool) -> Result<(&Path, Option<P
 }
 
 /// Like load_nearest, but validate each path component before loading TOML.
-pub(crate) fn load_checked_nearest(root: &Path) -> Result<Option<RecurConfig>> {
-    let (project, config) = select_config(root, false)?;
+pub fn load_checked_nearest(root: &Path) -> Result<Option<RecurConfig>> {
+    let root = root.canonicalize()?;
+    let (project, config) = select_config(&root, false)?;
     let Some(path) = config else {
         return Ok(None);
     };
@@ -365,36 +371,93 @@ pub fn load_from_root(root: &Path) -> Result<Option<RecurConfig>> {
     Ok(Some(config))
 }
 
+// Both Reveal and core init publish a complete file in the target directory.
+// Resolve local links first. Replacing a name never truncates a hard-link alias.
+pub(crate) fn publish_config(
+    project: &Path,
+    destination: Option<&Path>,
+    original: &[u8],
+    updated: &[u8],
+) -> Result<()> {
+    let path = project.join(RECUR_DIR).join(CONFIG_FILE);
+    let target = destination.unwrap_or(&path);
+    let parent = target.parent().context("Invalid config path")?;
+    if destination.is_none() {
+        fs::create_dir_all(parent)?;
+    }
+    let unchanged = || -> Result<()> {
+        ensure!(
+            checked_config(project)?.as_deref() == destination,
+            "Config changed during init"
+        );
+        Ok(())
+    };
+    unchanged()?;
+    let mut staged = tempfile::NamedTempFile::new_in(parent)?;
+    staged.write_all(updated)?;
+    staged.as_file().sync_all()?;
+    unchanged()?;
+    if destination.is_some() {
+        let permissions = fs::metadata(target)?.permissions();
+        ensure!(!permissions.readonly(), "Configuration is read-only");
+        ensure!(fs::read(target)? == original, "Config changed during init");
+        staged.as_file().set_permissions(permissions)?;
+        staged.persist(target).map_err(|e| e.error)?;
+    } else {
+        staged.persist_noclobber(target).map_err(|e| e.error)?;
+    }
+    Ok(())
+}
+
+// defines: main.release.security_029.project_writes.init
 pub fn init_project(root: &Path, force: bool) -> Result<InitResult> {
     let root = normalize_root(root);
+    fs::create_dir_all(&root)?;
+    let project = root.canonicalize()?;
+    let recur_dir = project.join(RECUR_DIR);
+    let config_path = root.join(RECUR_DIR).join(CONFIG_FILE);
 
-    let recur_dir = root.join(RECUR_DIR);
-    fs::create_dir_all(&recur_dir)
-        .with_context(|| format!("Failed to create {}", recur_dir.display()))?;
-
-    let config_path = recur_dir.join(CONFIG_FILE);
-    let lanes = if config_path.exists() && !force {
-        // Existing project choices remain authoritative; only missing Reveal
-        // registration defaults are added by the shared additive initializer.
-        let configured = load_from_root(&root)?.context("Existing config is missing")?;
-        crate::reveal_profiles::init_at(&root, false, true)?;
+    // Check both paths before changing either one. An unusable checkpoints
+    // file must not leave a new or regenerated configuration behind.
+    let destination = checked_config(&project)?;
+    let checkpoints = checked_vault_file(&project, CHECKPOINT_FILE)?;
+    ensure!(
+        destination.is_none() || destination != checkpoints,
+        "Configuration and checkpoints must use different files"
+    );
+    let lanes = if let Some(path) = destination.as_ref().filter(|_| !force) {
+        let text = fs::read_to_string(path)?;
+        let configured = RecurConfig::from_toml(project.clone(), path.clone(), &text)?;
+        crate::reveal_profiles::init_at(&project, false, true)?;
         configured.lanes
     } else {
+        let original = destination
+            .as_ref()
+            .map(fs::read)
+            .transpose()?
+            .unwrap_or_default();
         let lanes = discover_lanes(&root)?;
         let config_text = render_config_toml(&lanes);
-        fs::write(&config_path, config_text)
-            .with_context(|| format!("Failed to write {}", config_path.display()))?;
+        publish_config(
+            &project,
+            destination.as_deref(),
+            &original,
+            config_text.as_bytes(),
+        )?;
         lanes
     };
 
-    let checkpoints_path = recur_dir.join(CHECKPOINT_FILE);
-    let checkpoints_created = if checkpoints_path.exists() {
-        false
-    } else {
-        fs::write(&checkpoints_path, "# recur checkpoints\n")
-            .with_context(|| format!("Failed to write {}", checkpoints_path.display()))?;
-        true
-    };
+    let checkpoints_created = checkpoints.is_none();
+    if checkpoints_created {
+        ensure!(
+            checked_vault_file(&project, CHECKPOINT_FILE)?.is_none(),
+            "Checkpoint destination changed during init"
+        );
+        let mut file = tempfile::NamedTempFile::new_in(&recur_dir)?;
+        file.write_all(b"# recur checkpoints\n")?;
+        file.persist_noclobber(recur_dir.join(CHECKPOINT_FILE))
+            .map_err(|e| e.error)?;
+    }
 
     Ok(InitResult {
         root: root.display().to_string(),
@@ -410,7 +473,12 @@ pub fn analyze_project(root: &Path) -> Result<AnalyzeReport> {
     let detected_serializable: Vec<SerializableLane> =
         detected.iter().map(LaneConfig::to_serializable).collect();
 
-    let loaded = load_from_root(&root)?;
+    let loaded = checked_config(&root.canonicalize()?)?
+        .map(|path| {
+            let text = fs::read_to_string(path)?;
+            RecurConfig::from_toml(root.clone(), root.join(RECUR_DIR).join(CONFIG_FILE), &text)
+        })
+        .transpose()?;
     let Some(config) = loaded else {
         return Ok(AnalyzeReport {
             root: root.display().to_string(),

@@ -1,0 +1,32 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "julia +release --startup-file=no -O0 -C generic, init, Git checkpoint lanes and Reveal persona-skills suites",
+  "project": "recur",
+  "configuration": "Julia 1.12.7, release-safe binary sha256:19ea61f2a0088f8f0f79ad5b2f18fe39a48a2ddd4fd8c90ce16b64650f852c20, recur-git sha256:2506f50c37bda3f5d8da900bc5f213215436a67e3abe10eeb259a1564668d58d",
+  "platform": "Windows amd64",
+  "executed_at_unix": 1797276216,
+  "result_artifact": "warps/main.release.security-029.project-writes.observations/compatibility-v1.result.json",
+  "result_fingerprint": "fnv1a64:ed3c8e9526eea4dc",
+  "source": {
+    "revision": "8d47250e2db61bf09386a4099f7720bbf9fa2a25",
+    "dirty": true,
+    "files": {
+      ".github/workflows/ci.yml": "fnv1a64:c1238a68df6e0437",
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/project_config.rs": "fnv1a64:20bd79b86b9d6e38",
+      "src/recur_git_main.rs": "fnv1a64:6021e0e7ee763fcb",
+      "src/reveal_profiles.rs": "fnv1a64:9dd9186e9305dec9",
+      "tests/checkpoint_writes.rs": "fnv1a64:23e4ff79a5c283c4",
+      "tests/init_writes.rs": "fnv1a64:14ab3d2f77d22c5d",
+      "warps/main.release.security-029.project-writes.contract.md": "fnv1a64:12e6127430eb68c0",
+      "warps/main.release.security-029.project-writes.observations/checks-v1.txt": "fnv1a64:9dbf00053f79b22e",
+      "julia-tests/main.command.init.test.jl": "fnv1a64:c156d8d388e22fb3",
+      "julia-tests/main.command.reveal.persona-skills.test.jl": "fnv1a64:d05d964ae779de78",
+      "julia-tests/main.recur-git.checkpoint.lanes.test.jl": "fnv1a64:f78fb87e965aa1f5",
+      "julia-tests/runtests.init.jl": "fnv1a64:a0f92e97177a89ca",
+      "julia-tests/runtests.setup.jl": "fnv1a64:b1016573498c42a3"
+    }
+  }
+}

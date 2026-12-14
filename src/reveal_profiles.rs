@@ -10,7 +10,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
-    io::{Read, Write},
+    io::Read,
     path::{Component, Path, PathBuf},
 };
 
@@ -656,32 +656,12 @@ pub fn init_at(root: &Path, dry_run: bool, local: bool) -> Result<Value> {
     )?;
     let changed = updated != original;
     if changed && !dry_run {
-        // Preserve a valid local link by replacing its checked target.
-        let target = destination.as_deref().unwrap_or(&path);
-        let parent = target.parent().context("Invalid config path")?;
-        if destination.is_none() {
-            fs::create_dir_all(parent)?;
-        }
-        ensure!(
-            project_config::checked_config(base)? == destination,
-            "Config changed during init"
-        );
-        let mut temp = tempfile::NamedTempFile::new_in(parent)?;
-        temp.write_all(updated.as_bytes())?;
-        temp.as_file().sync_all()?;
-        ensure!(
-            project_config::checked_config(base)? == destination,
-            "Config changed during init"
-        );
-        if destination.is_some() {
-            ensure!(
-                fs::read_to_string(target)? == original,
-                "Config changed during init"
-            );
-            temp.persist(target).map_err(|e| e.error)?;
-        } else {
-            temp.persist_noclobber(target).map_err(|e| e.error)?;
-        }
+        project_config::publish_config(
+            base,
+            destination.as_deref(),
+            original.as_bytes(),
+            updated.as_bytes(),
+        )?;
     }
     Ok(
         json!({"schema":"recur-reveal-init-v1","path":path,"scope":if local{"local"}else{"nearest-config"},"changed":changed,"dry_run":dry_run,"preview":updated,"mutation":if changed&&!dry_run{"config-written"}else{"none"}}),

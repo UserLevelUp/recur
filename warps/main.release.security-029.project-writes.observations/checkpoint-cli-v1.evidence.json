@@ -1,0 +1,26 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo +1.85.0 test --locked --test init_writes --test checkpoint_writes",
+  "project": "recur",
+  "configuration": "Aggregate of both platforms for checkpoint_writes only. Unix-only link cases ran in Ubuntu.",
+  "platform": "Windows and Ubuntu 24.04 amd64 on WSL",
+  "executed_at_unix": 1797276143,
+  "result_artifact": "warps/main.release.security-029.project-writes.observations/checkpoint-cli-v1.result.json",
+  "result_fingerprint": "fnv1a64:c2f0c4990d2bf2dc",
+  "source": {
+    "revision": "8d47250e2db61bf09386a4099f7720bbf9fa2a25",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/project_config.rs": "fnv1a64:20bd79b86b9d6e38",
+      "src/recur_git_main.rs": "fnv1a64:6021e0e7ee763fcb",
+      "src/reveal_profiles.rs": "fnv1a64:9dd9186e9305dec9",
+      "tests/checkpoint_writes.rs": "fnv1a64:23e4ff79a5c283c4",
+      "tests/init_writes.rs": "fnv1a64:14ab3d2f77d22c5d",
+      "warps/main.release.security-029.project-writes.contract.md": "fnv1a64:12e6127430eb68c0",
+      "warps/main.release.security-029.project-writes.observations/checks-v1.txt": "fnv1a64:9dbf00053f79b22e"
+    }
+  }
+}

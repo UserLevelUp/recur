@@ -1,0 +1,25 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "bash -n and actionlint 1.7.12",
+  "project": "recur",
+  "configuration": "Script syntax and each workflow, external shellcheck and pyflakes integrations disabled",
+  "platform": "Ubuntu 24.04 x86_64 (WSL)",
+  "executed_at_unix": 1797276229,
+  "result_artifact": "warps/main.release.security-029.observations/project-writes/workflow-v1.result.json",
+  "result_fingerprint": "fnv1a64:46a20734d19fcdff",
+  "source": {
+    "revision": "8d47250e2db61bf09386a4099f7720bbf9fa2a25",
+    "dirty": true,
+    "files": {
+      ".github/workflows/ci.yml": "fnv1a64:c1238a68df6e0437",
+      ".github/workflows/release.yml": "fnv1a64:cb6e0b2719fc4a25",
+      ".github/workflows/security.yml": "fnv1a64:dd061077cf58828a",
+      "scripts/audit_dependencies.sh": "fnv1a64:9e8e85efaf6e217b",
+      "warps/main.release.security-029.contract.md": "fnv1a64:84dcb586d01a5976",
+      "warps/main.release.security-029.observations/checks-v1.txt": "fnv1a64:0d72095863d078ec",
+      "warps/main.release.security-029.project-writes.contract.md": "fnv1a64:12e6127430eb68c0",
+      "warps/main.release.security-029.project-writes.observations/checks-v1.txt": "fnv1a64:9dbf00053f79b22e"
+    }
+  }
+}
