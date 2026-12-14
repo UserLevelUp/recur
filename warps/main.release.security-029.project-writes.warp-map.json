@@ -1,0 +1,89 @@
+{
+  "schema": "warp-bubble-map-v1",
+  "warp_id": "main.release.security-029.project-writes",
+  "bubble_uuid": "01a275fd-9cdc-7627-9b8c-58db2294736b",
+  "evidence_root": "..",
+  "current_slice": null,
+  "goal": "Protect project initialization and checkpoint writes while retaining read-only queries and explicit destinations.",
+  "intelligence_baseline": "host-current",
+  "invariants": [
+    "Keep prior evidence intact.",
+    "Use disposable fixtures.",
+    "Preserve published 0.2.8 packages."
+  ],
+  "required_slices": [
+    {
+      "slice_id": "init",
+      "slice_uuid": "01a275fd-9cdd-77fd-8c86-2254cf32e65b",
+      "contract_hash": "sha256:925428c94620be1283b03054998716c886b0aa62ab6cb1038bd5cb960a757e72",
+      "depends_on": [],
+      "evidence_gates": [
+        "init-cli"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "init-cli": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "checkpoint",
+      "slice_uuid": "01a275fd-9ce1-743e-8e18-7a9633be9390",
+      "contract_hash": "sha256:925428c94620be1283b03054998716c886b0aa62ab6cb1038bd5cb960a757e72",
+      "depends_on": [
+        "init"
+      ],
+      "evidence_gates": [
+        "checkpoint-cli"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "checkpoint-cli": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "review",
+      "slice_uuid": "01a275fd-9ce1-743e-8e18-7a97f8b57829",
+      "contract_hash": "sha256:925428c94620be1283b03054998716c886b0aa62ab6cb1038bd5cb960a757e72",
+      "depends_on": [
+        "checkpoint"
+      ],
+      "evidence_gates": [
+        "compatibility"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "compatibility": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    }
+  ],
+  "trace_ids": {
+    "consumes": [
+      "main.release.security_029.project_writes",
+      "main.release.security_029.project_writes.baseline",
+      "main.release.security_029.project_writes.prediction",
+      "main.release.security_029.project_writes.init",
+      "main.release.security_029.project_writes.checkpoint",
+      "main.release.security_029.project_writes.review"
+    ]
+  },
+  "contract": {
+    "path": "warps/main.release.security-029.project-writes.contract.md",
+    "fingerprint_method": "SHA-256 of UTF-8 text with LF line endings"
+  },
+  "final_state": {
+    "initial": "warps/main.release.security-029.project-writes.initial.current.md",
+    "prediction": "warps/main.release.security-029.project-writes.final.predicted.md"
+  }
+}

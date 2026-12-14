@@ -21,6 +21,16 @@ Creates:
 - capability-trait preference/notes sections for warp, watch, merge, unmerge and git
 - `[warp.discovery]` roots and directory exclusions for project-aware Warp inventory
 
+## Local file handling
+
+Init checks the config and default checkpoint destinations before updating
+the project. A broken link, an external target or a directory in place of
+a file stops initialization. Existing in-project config links retain their
+target. A normal rerun adds missing registrations and keeps local settings.
+Use `--force` to regenerate the config. Existing checkpoint history is preserved.
+Config replacement and checkpoint creation are separate file operations.
+Analysis reads the local config without creating either file.
+
 Generated lane names are normalized to lowercase kebab-case section names.
 If two directories collapse to the same normalized lane name, `recur init`
 appends a numeric suffix so the generated TOML stays valid.

@@ -3,7 +3,7 @@
 //! Keeps `recur` focused on hierarchical semantics while this binary composes
 //! git + recur-aware workflow operations.
 
-use anyhow::Context;
+use anyhow::{ensure, Context};
 use clap::{Parser, Subcommand};
 use recur::companion_config_init::{self, InitSpec};
 use recur::parser::HierarchyPattern;
@@ -46,6 +46,7 @@ struct CheckpointSettings {
     root_pattern: String,
     current_suffix: String,
     default_log_path: Option<PathBuf>,
+    config_path: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -110,7 +111,7 @@ enum Commands {
         #[arg(long, value_name = "ID")]
         checkpoint_id: Option<String>,
 
-        /// File path for checkpoint log (defaults to [checkpoint].file when configured)
+        /// Explicit log path, including outside the project. Configured defaults must stay inside.
         #[arg(short = 'f', long = "file", value_name = "PATH")]
         file: Option<PathBuf>,
 
@@ -369,7 +370,8 @@ fn run_capture(program: &str, args: &[&str]) -> Option<String> {
 
 fn resolve_checkpoint_settings(src_separator: char) -> anyhow::Result<CheckpointSettings> {
     let cwd = std::env::current_dir().context("Failed to resolve current working directory")?;
-    let config = project_config::load_nearest(&cwd).context("Failed to load .recur/config.toml")?;
+    let config =
+        project_config::load_checked_nearest(&cwd).context("Failed to load .recur/config.toml")?;
 
     let Some(config) = config else {
         return Ok(CheckpointSettings {
@@ -378,21 +380,28 @@ fn resolve_checkpoint_settings(src_separator: char) -> anyhow::Result<Checkpoint
             root_pattern: DEFAULT_CHECKPOINT_ROOT_PATTERN.to_string(),
             current_suffix: DEFAULT_CURRENT_SUFFIX.to_string(),
             default_log_path: None,
+            config_path: None,
         });
     };
 
+    // Keep the original cwd spelling for display and relative lane paths on
+    // Windows, where canonicalize() introduces the extended path prefix.
+    let project_root = cwd
+        .ancestors()
+        .find(|p| p.canonicalize().as_ref().ok() == Some(&config.project_root))
+        .unwrap_or(&config.project_root);
     let mut lanes: Vec<LaneQuery> = config
         .lanes
         .iter()
         .map(|lane| LaneQuery {
             name: lane.name.clone(),
-            root: config.project_root.join(&lane.dir),
+            root: project_root.join(&lane.dir),
             display_dir: lane.dir.display().to_string(),
             separator: lane.sep,
         })
         .collect();
     if lanes.is_empty() {
-        lanes = default_lane_queries(&config.project_root, src_separator);
+        lanes = default_lane_queries(project_root, src_separator);
     }
 
     let root_pattern = config
@@ -411,24 +420,15 @@ fn resolve_checkpoint_settings(src_separator: char) -> anyhow::Result<Checkpoint
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| DEFAULT_CURRENT_SUFFIX.to_string());
 
-    let default_log_path = config
-        .checkpoint
-        .as_ref()
-        .and_then(|section| section.file.as_ref())
-        .map(|path| {
-            if path.is_absolute() {
-                path.clone()
-            } else {
-                config.project_root.join(path)
-            }
-        });
+    let default_log_path = config.checkpoint.and_then(|section| section.file);
 
     Ok(CheckpointSettings {
-        project_root: config.project_root.clone(),
+        project_root: project_root.to_path_buf(),
         lanes,
         root_pattern,
         current_suffix,
         default_log_path,
+        config_path: Some(config.config_path),
     })
 }
 
@@ -483,17 +483,72 @@ fn resolve_checkpoint_log_path(
     file: Option<PathBuf>,
     settings: &CheckpointSettings,
 ) -> anyhow::Result<PathBuf> {
-    if let Some(path) = file {
-        return Ok(path);
+    let configured = file.is_none();
+    let path = match file {
+        Some(file) => file,
+        None => configured_log_path(settings)?,
+    };
+    match fs::symlink_metadata(&path) {
+        Ok(_) => {
+            let target = path.canonicalize()?;
+            ensure!(
+                Some(&target) != settings.config_path.as_ref(),
+                "Checkpoint destination is the active project configuration"
+            );
+            if configured {
+                ensure!(
+                    target.starts_with(settings.project_root.canonicalize()?),
+                    "Checkpoint log must stay inside the project"
+                );
+                // Lock and replace the checked target, preserving local aliases.
+                return Ok(target);
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e.into()),
     }
+    Ok(path)
+}
 
-    if let Some(path) = settings.default_log_path.clone() {
-        return Ok(path);
-    }
-
-    anyhow::bail!(
-        "--file (-f) is required when using --append-parallel unless [checkpoint].file is set in .recur/config.toml"
+fn configured_log_path(settings: &CheckpointSettings) -> anyhow::Result<PathBuf> {
+    let path = settings.default_log_path.as_deref().context(
+        "--file (-f) is required when using --append-parallel unless [checkpoint].file is set in .recur/config.toml",
+    )?;
+    let root = &settings.project_root;
+    let canonical = root.canonicalize()?;
+    let relative = if path.is_absolute() {
+        path.strip_prefix(root)
+            .or_else(|_| path.strip_prefix(&canonical))
+            .context(
+                "checkpoint.file must stay inside the project. Use --file for an external log",
+            )?
+    } else {
+        path
+    };
+    // Validate before joining, especially on Windows where verbatim joins
+    // normalize parent components. No directory is created during this pass.
+    ensure!(
+        relative.file_name().is_some()
+            && relative.components().all(|part| matches!(
+                part,
+                std::path::Component::Normal(_) | std::path::Component::CurDir
+            )),
+        "checkpoint.file must be a project path without parent traversal"
     );
+    let mut parent = root.clone();
+    let directory = relative.parent().context("Invalid checkpoint path")?;
+    for part in directory.components() {
+        parent.push(part);
+        match fs::symlink_metadata(&parent) {
+            Ok(_) => ensure!(
+                parent.canonicalize()?.starts_with(&canonical) && parent.is_dir(),
+                "checkpoint.file directory must stay inside the project"
+            ),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => break,
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(root.join(relative))
 }
 
 fn extract_current_leaf(current_suffix: &str) -> String {
@@ -646,26 +701,82 @@ fn build_parallel_entry(
     lines.join("\n")
 }
 
-fn append_parallel_entry(path: &Path, entry: &str) -> anyhow::Result<()> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("Failed to create directory {}", parent.display()))?;
+// Serialize by destination name. Locking the old log itself would leave
+// waiters on a superseded file and can prevent replacement on Windows.
+struct CheckpointLock(PathBuf);
+
+impl CheckpointLock {
+    fn acquire(path: &Path) -> anyhow::Result<Self> {
+        let mut name = path
+            .file_name()
+            .context("Missing checkpoint filename")?
+            .to_owned();
+        name.push(".recur-append.lock");
+        let lock = path.with_file_name(name);
+        let start = std::time::Instant::now();
+        loop {
+            match fs::File::create_new(&lock) {
+                Ok(_) => return Ok(Self(lock)),
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::AlreadyExists
+                        && start.elapsed() < std::time::Duration::from_secs(5) =>
+                {
+                    std::thread::sleep(std::time::Duration::from_millis(20));
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                    anyhow::bail!(
+                        "Timed out waiting for {}. Check for active writers before removing a stale lock.",
+                        lock.display()
+                    );
+                }
+                Err(e) => {
+                    return Err(e).with_context(|| format!("Cannot acquire {}", lock.display()))
+                }
+            }
         }
     }
+}
 
-    let needs_newline = path.exists() && fs::metadata(path)?.len() > 0;
-
-    let mut file = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-        .with_context(|| format!("Failed to open {}", path.display()))?;
-
-    if needs_newline {
-        writeln!(file)?;
+impl Drop for CheckpointLock {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
     }
-    writeln!(file, "{}", entry)?;
+}
+
+fn append_parallel_entry(path: &Path, entry: &str) -> anyhow::Result<()> {
+    let directory = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    fs::create_dir_all(directory)?;
+    let _lock = CheckpointLock::acquire(path)?;
+    let mut staged = tempfile::NamedTempFile::new_in(directory)?;
+    let exists = match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            ensure!(
+                meta.is_file() && !meta.permissions().readonly(),
+                "checkpoint log must be a writable regular file"
+            );
+            // Replacing only this directory entry leaves hard-link aliases alone.
+            let mut log = OpenOptions::new().read(true).write(true).open(path)?;
+            let bytes = std::io::copy(&mut log, &mut staged)?;
+            if bytes > 0 {
+                writeln!(staged)?;
+            }
+            #[cfg(unix)]
+            staged.as_file().set_permissions(meta.permissions())?;
+            true
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => return Err(e.into()),
+    };
+    writeln!(staged, "{}", entry)?;
+    staged.as_file().sync_all()?;
+    if exists {
+        staged.persist(path).map_err(|e| e.error)?;
+    } else {
+        staged.persist_noclobber(path).map_err(|e| e.error)?;
+    }
     Ok(())
 }
 
