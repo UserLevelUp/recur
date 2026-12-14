@@ -1,6 +1,7 @@
 <!-- recur-trace-v1
 defines: main.release.security_029.guide
 consumer: main.release.security_029
+consumer: main.release.security_029.review
 consumer: main.release.security_029.baseline
 consumer: main.release.security_029.prediction
 -->
@@ -14,4 +15,6 @@ goals.now = Reduce dependency and local file risks while preserving normal CLI b
 pull.first = read warps/main.release.security-029.contract.md
 pull.then = compare warps/main.release.security-029.initial.current.md with warps/main.release.security-029.final.predicted.md
 verify = recur warp show main.release.security-029 --json
-observed.state = pending
+observed.state = complete
+
+Read the [verification report](main.release.security-029.verification.current.md) for measured results, limitations and the outstanding vendor review.
