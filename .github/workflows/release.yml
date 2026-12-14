@@ -104,7 +104,11 @@ jobs:
           if-no-files-found: error
           path: target/debian/*.deb
 
+  security:
+    uses: ./.github/workflows/security.yml
+
   regression:
+    needs: security
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
