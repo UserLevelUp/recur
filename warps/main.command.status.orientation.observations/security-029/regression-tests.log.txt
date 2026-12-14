@@ -1,0 +1,65 @@
+cargo +1.85.0 test --locked --test tree_prefixes --test reveal_profiles --test filename_markers --test files_paths
+   Compiling recur v0.2.8 (<checkout>)
+warning: variant `Element` is never constructed
+  --> src\main_command_flatten_impl.rs:32:5
+   |
+31 | pub enum EntryKind {
+   |          --------- variant in this enum
+32 |     Element,
+   |     ^^^^^^^
+   |
+   = note: `EntryKind` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: `recur` (bin "recur") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.44s
+     Running tests\filename_markers.rs (target\sec-test\debug\deps\filename_markers-5a100b5511c9b839.exe)
+
+running 3 tests
+test merge_of_marker_layers_replays_a_recorded_transition ... ok
+test marker_filters_files_and_both_tree_views_before_counting ... ok
+test configured_compound_marker_is_exact_across_queries_and_stdin ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests\files_paths.rs (target\sec-test\debug\deps\files_paths-535b6bc85f2915bb.exe)
+
+running 2 tests
+test multiple_separator_path_selection_reads_stdin_once_and_deduplicates ... ok
+test path_stream_preserves_selected_paths_and_rejects_display_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests\reveal_profiles.rs (target\sec-test\debug\deps\reveal_profiles-1a6c57e73bb0ed47.exe)
+
+running 13 tests
+test child_root_does_not_collect_parent_profiles ... ok
+test references_report_missing_wrong_type_and_ambiguous ... ok
+test empty_profiles_and_type_collisions_are_explicit ... ok
+test budgets_refuse_incomplete_context_and_hashes_change ... ok
+test shared_skill_keeps_both_edges_and_one_body ... ok
+test explicit_capsule_binding_checks_type_and_conflicting_owners ... ok
+test config_rejects_malformed_associations_without_writes ... ok
+test inline_config_is_valid_and_missing_shared_skills_are_deduplicated ... ok
+test root_help_routes_new_users_to_skill_discovery_and_explicit_loading ... ok
+test init_preview_and_retry_preserve_custom_empty_tables_and_comments ... ok
+test body_paths_and_skill_frontmatter_are_checked ... ok
+test init_local_isolates_nested_registry_and_preserves_parent ... ok
+test init_adds_missing_core_skills_preserving_nested_paths_and_opt_outs ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests\tree_prefixes.rs (target\sec-test\debug\deps\tree_prefixes-4b15bf935cf506ee.exe)
+
+running 9 tests
+test changed_path_example_in_help_uses_the_root_inventory ... ok
+test downstream_reader_can_close_before_tree_output ... ok
+test configured_locations_separator_sources_and_override ... ok
+test literal_segments_survive_display_normalization_and_stdin_depth ... ok
+test ending_selection_roundtrip_and_no_query_writes ... ok
+test stdin_scope_duplicates_missing_and_overlapping_interpretations ... ok
+test depth_scope_diagnostics_and_piped_output ... ok
+test roots_alias_counts_and_segment_exact_drilldown ... ok
+test empty_terminal_missing_and_invalid_inputs ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s

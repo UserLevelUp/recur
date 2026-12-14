@@ -1,0 +1,94 @@
+{
+  "schema": "warp-bubble-map-v1",
+  "warp_id": "main.release.security-029",
+  "bubble_uuid": "01a275d4-950d-762c-a57d-60f30da3c59c",
+  "evidence_root": "..",
+  "current_slice": null,
+  "goal": "Harden locked dependencies, Watch status, Reveal file access and publication checks for development towards 0.2.9.",
+  "intelligence_baseline": "host-current",
+  "invariants": [
+    "Keep 0.2.8 immutable.",
+    "Use no advisory exceptions.",
+    "A checked Warp grants no publication approval or malware clearance."
+  ],
+  "required_slices": [
+    {
+      "slice_id": "dependencies",
+      "slice_uuid": "01a275d4-950d-762c-a57d-60f4deb700c2",
+      "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+      "depends_on": [],
+      "evidence_gates": [
+        "audit"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "audit": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "paths",
+      "slice_uuid": "01a275d4-9511-76ed-97fc-0a1f90a0a2c7",
+      "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+      "depends_on": [
+        "dependencies"
+      ],
+      "evidence_gates": [
+        "linux",
+        "windows"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "linux": {
+          "kind": "test",
+          "allow_skipped": false
+        },
+        "windows": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    },
+    {
+      "slice_id": "automation",
+      "slice_uuid": "01a275d4-9511-76ed-97fc-0a20ca91d74a",
+      "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+      "depends_on": [
+        "paths"
+      ],
+      "evidence_gates": [
+        "workflow"
+      ],
+      "evidence_mode": "checked",
+      "intelligence_tick": 0,
+      "gate_rules": {
+        "workflow": {
+          "kind": "test",
+          "allow_skipped": false
+        }
+      }
+    }
+  ],
+  "trace_ids": {
+    "consumes": [
+      "main.release.security_029",
+      "main.release.security_029.baseline",
+      "main.release.security_029.prediction",
+      "main.release.security_029.dependencies",
+      "main.release.security_029.paths",
+      "main.release.security_029.automation"
+    ]
+  },
+  "contract": {
+    "path": "warps/main.release.security-029.contract.md",
+    "fingerprint_method": "SHA-256 of UTF-8 text with LF line endings"
+  },
+  "final_state": {
+    "initial": "warps/main.release.security-029.initial.current.md",
+    "prediction": "warps/main.release.security-029.final.predicted.md"
+  }
+}

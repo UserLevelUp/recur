@@ -187,8 +187,22 @@ fn main() {
         }
         return;
     }
-    let command_separators = CliSeparatorPolicy::resolve_command_separators(&cli.sep, &cli.dir);
-    let separator = command_separators.last().copied().unwrap_or('.');
+    // Check the config before reading the separator, even for unnamed watches
+    // that will never create a status file. Leave missing roots to validate_dir.
+    let separator = if cli.sep.is_empty() && cli.dir.is_dir() {
+        match recur::watch_eventness::configured_separator(&cli.dir) {
+            Ok(sep) => sep.unwrap_or('.'),
+            Err(error) => {
+                eprintln!("Error: {error:#}");
+                process::exit(2);
+            }
+        }
+    } else {
+        CliSeparatorPolicy::parse_cli_separators(&cli.sep)
+            .last()
+            .copied()
+            .unwrap_or('.')
+    };
 
     let result = main_command_watch_impl::execute(
         cli.id,

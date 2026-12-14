@@ -8,7 +8,7 @@ use recur::output::{JsonFormatter, TerminalFormatter};
 use recur::parser::{HierarchicalName, HierarchyPattern};
 use recur::r#trait::read_resolved_paths_from_stdin;
 use recur::search::{FileSearcher, SearchOptions};
-use std::io::{BufWriter, Write};
+use std::io::{BufWriter, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::process;
 
@@ -114,14 +114,12 @@ pub fn execute_with_separators(
     separators: Vec<char>,
     replace_default: Option<char>,
     show_sep: bool,
-    mut json: bool,
+    json: bool,
     color: bool,
     marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     // Auto-enable JSON when output is piped (not going to terminal)
-    if !json && !atty::is(atty::Stream::Stdout) {
-        json = true;
-    }
+    let json = json || !std::io::stdout().is_terminal();
     validate_depth(min_depth, max_depth)?;
 
     // If only one separator, use simple path

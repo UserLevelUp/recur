@@ -1,0 +1,35 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo +1.85.0 test --locked --profile release-safe --lib --bin recur --bin recur-watch --test reveal_profiles --test security_regressions",
+  "project": "recur",
+  "configuration": "Rust unit and CLI tests with Unix link coverage",
+  "platform": "Ubuntu 24.04 x86_64 (WSL)",
+  "executed_at_unix": 1797273259,
+  "result_artifact": "warps/main.release.security-029.observations/linux-v1.result.json",
+  "result_fingerprint": "fnv1a64:f5e2d63cea554c9e",
+  "source": {
+    "revision": "9a7f84a40d103c29f032d720691883b57f0e43b0",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/main_command_files_impl.rs": "fnv1a64:1ef965ff8a5783ac",
+      "src/main_command_flatten_xml.rs": "fnv1a64:4356ba19bf9366dc",
+      "src/main_command_flatten_yaml.rs": "fnv1a64:3e38d718a61b4fe9",
+      "src/main_command_reveal_impl.rs": "fnv1a64:d80307195fe49fdc",
+      "src/main_command_tree_impl.rs": "fnv1a64:b5f6fd8378b34b1e",
+      "src/main_command_watch_impl.rs": "fnv1a64:2c846d2955f80b87",
+      "src/main_command_watch_query_impl.rs": "fnv1a64:03e1943b7ffab773",
+      "src/project_config.rs": "fnv1a64:14280b0968019893",
+      "src/recur_watch_dispatch.rs": "fnv1a64:e1bd9e637f301260",
+      "src/recur_watch_main.rs": "fnv1a64:e61ad29b93d6d2af",
+      "src/reveal_profiles.rs": "fnv1a64:1a765081df5c5844",
+      "src/watch_eventness.rs": "fnv1a64:ef0771c799490457",
+      "tests/reveal_profiles.rs": "fnv1a64:5ceb2cf48be59f98",
+      "tests/security_regressions.rs": "fnv1a64:bd8877f74b95be72",
+      "warps/main.release.security-029.contract.md": "fnv1a64:84dcb586d01a5976",
+      "warps/main.release.security-029.observations/checks-v1.txt": "fnv1a64:0d72095863d078ec"
+    }
+  }
+}

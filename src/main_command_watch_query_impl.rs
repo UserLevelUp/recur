@@ -5,7 +5,6 @@
 use anyhow::Context;
 use clap::Subcommand;
 use recur::parser::{HierarchicalName, HierarchyPattern};
-use recur::project_config;
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::fs;
@@ -87,14 +86,8 @@ pub fn execute(
 }
 
 fn collect_states(dir: &Path, filter: Option<&str>) -> anyhow::Result<Vec<WatchState>> {
-    let root = if dir.join(".recur").exists() {
-        dir.to_path_buf()
-    } else {
-        project_config::load_nearest(dir)?
-            .map(|config| config.project_root)
-            .unwrap_or_else(|| dir.to_path_buf())
-    };
-    let watch_dir = root.join(WATCH_DIR);
+    let root = recur::watch_eventness::status_root(dir)?;
+    let watch_dir = recur::watch_eventness::status_directory(&root, false)?;
 
     if !watch_dir.exists() {
         return Ok(Vec::new());
@@ -135,7 +128,7 @@ fn collect_states(dir: &Path, filter: Option<&str>) -> anyhow::Result<Vec<WatchS
 }
 
 fn read_state_fields(path: &Path) -> anyhow::Result<BTreeMap<String, String>> {
-    // The active watcher refreshes this small text record in place. A query
+    // Older watchers refresh this small text record in place. A query
     // can briefly observe the file after truncation but before the rewritten
     // fields arrive, so retry snapshots that do not contain the required
     // record header instead of emitting misleading `unknown`/null state.

@@ -129,32 +129,72 @@ fn contained(root: &Path, path: &Path) -> Result<PathBuf> {
     Ok(resolved)
 }
 
-// Refuse private-state symlinks even when they point inside the project. Check
-// every existing parent before creating anything, including on read-only paths.
+/// Resolve a watcher's lane only after checking the selected configuration path.
+pub fn configured_separator(dir: &Path) -> Result<Option<char>> {
+    let root = dir.canonicalize()?;
+    Ok(crate::project_config::load_checked_nearest(&root)?
+        .and_then(|config| config.separator_for_dir(&root)))
+}
+
+/// An explicit local .recur owns status, even without a config. Never redirect
+/// to a parent if the local state is unreadable or a dangling link.
+pub fn status_root(dir: &Path) -> Result<PathBuf> {
+    let root = dir.canonicalize()?;
+    ensure!(root.is_dir(), "Watch root must be a directory");
+    match fs::symlink_metadata(root.join(".recur")) {
+        Ok(_) => {
+            checked_directory(&root, root.join(".recur"), false)?;
+            Ok(root)
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(
+            crate::project_config::load_checked_nearest(&root)?
+                .map(|config| config.project_root)
+                .unwrap_or(root),
+        ),
+        Err(e) => Err(e.into()),
+    }
+}
+
+/// Resolve the status directory for a named watcher or a read-only status query.
+pub fn status_directory(root: &Path, create: bool) -> Result<PathBuf> {
+    let root = root.canonicalize()?;
+    checked_directory(&root, root.join(".recur/watch"), create)
+}
+
 fn state_directory(root: &Path, topic: &str, create: bool) -> Result<PathBuf> {
     identity(topic)?;
-    let dir = root.join(STATE).join(hash(topic.as_bytes()));
+    checked_directory(root, root.join(STATE).join(hash(topic.as_bytes())), create)
+}
+
+// Check each parent before creating children, including when two watchers start
+// together. Never follow an existing private-state link on a read or a write.
+fn checked_directory(root: &Path, dir: PathBuf, create: bool) -> Result<PathBuf> {
     let mut current = root.to_path_buf();
     for component in dir.strip_prefix(root)?.components() {
         current.push(component);
-        match fs::symlink_metadata(&current) {
-            Ok(meta) => {
-                ensure!(
-                    !meta.file_type().is_symlink() && current.canonicalize()?.starts_with(root),
-                    "Watch private state must not contain escaping links"
-                );
-                ensure!(
-                    meta.is_dir(),
-                    "Watch private state parent is not a directory"
-                );
-            }
+        let meta = match fs::symlink_metadata(&current) {
+            Ok(meta) => meta,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                if create {
-                    fs::create_dir(&current)?;
+                if !create {
+                    break;
                 }
+                match fs::create_dir(&current) {
+                    Ok(()) => {}
+                    Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(e) => return Err(e.into()),
+                }
+                fs::symlink_metadata(&current)?
             }
             Err(e) => return Err(e.into()),
-        }
+        };
+        ensure!(
+            !meta.file_type().is_symlink() && current.canonicalize()?.starts_with(root),
+            "Watch private state must not contain escaping links"
+        );
+        ensure!(
+            meta.is_dir(),
+            "Watch private state parent is not a directory"
+        );
     }
     Ok(dir)
 }
@@ -415,7 +455,7 @@ fn read_lock(dir: &Path, subscriber: &str) -> Result<File> {
     let path = dir.join(format!("subscription-{}.lock", hash(subscriber.as_bytes())));
     state_file(&path)?;
     let file = File::open(path).context("subscriber lock not found")?;
-    file.try_lock_shared()
+    FileExt::try_lock_shared(&file)
         .context("subscriber is committing a batch; retry when it finishes")?;
     Ok(file)
 }
@@ -776,6 +816,41 @@ pub fn inspect(root: &Path) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(any(unix, windows))]
+    #[test]
+    fn status_directory_rejects_linked_parents() -> Result<()> {
+        #[cfg(unix)]
+        use std::os::unix::fs::symlink as symlink_dir;
+        #[cfg(windows)]
+        use std::os::windows::fs::symlink_dir;
+
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        let other = tempfile::tempdir()?;
+        assert!(!status_directory(root, false)?.exists());
+        assert!(!root.join(".recur").exists());
+        for link in [".recur", ".recur/watch"] {
+            let path = root.join(link);
+            fs::create_dir_all(path.parent().unwrap())?;
+            if let Err(error) = symlink_dir(other.path(), &path) {
+                #[cfg(windows)]
+                if error.raw_os_error() == Some(1314) {
+                    return Ok(()); // Windows account lacks symlink creation privileges.
+                }
+                return Err(error.into());
+            }
+            assert!(status_directory(root, false).is_err());
+            assert!(status_directory(root, true).is_err());
+            assert!(fs::read_dir(other.path())?.next().is_none());
+            #[cfg(unix)]
+            fs::remove_file(path)?;
+            #[cfg(windows)]
+            fs::remove_dir(path)?;
+        }
+        Ok(())
+    }
+
     fn fixture() -> Result<(tempfile::TempDir, PathBuf)> {
         let dir = tempfile::tempdir()?;
         let root = dir.path().canonicalize()?;

@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.release.security-029",
+  "slice_id": "dependencies",
+  "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:f6b65e2fca825612895936275a79694112095f997ef7a93ad7fdc5fbd41f5895",
+  "evidence": {
+    "audit": [
+      "evidence:warps/main.release.security-029.observations/audit-v1.evidence.json"
+    ]
+  },
+  "reason": null
+}
