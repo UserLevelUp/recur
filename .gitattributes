@@ -194,3 +194,6 @@
 /tests/security_regressions.rs text eol=lf
 /tests/init_writes.rs text eol=lf
 /tests/checkpoint_writes.rs text eol=lf
+/julia-tests/main.command.init.test.jl text eol=crlf
+/julia-tests/runtests.init.jl text eol=crlf
+/julia-tests/main.command.reveal.persona-skills.test.jl text eol=crlf

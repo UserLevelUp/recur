@@ -1,0 +1,39 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo +1.85.0 test --locked --profile release-safe --lib --bin recur --bin recur-watch --test reveal_profiles --test security_regressions --test init_writes --test checkpoint_writes",
+  "project": "recur",
+  "configuration": "security_regressions only, within the expanded release-safe selection",
+  "platform": "Windows x86_64",
+  "executed_at_unix": 1797276178,
+  "result_artifact": "warps/main.release.security-029.observations/project-writes/windows-v1.result.json",
+  "result_fingerprint": "fnv1a64:4bcb14f83b189015",
+  "source": {
+    "revision": "8d47250e2db61bf09386a4099f7720bbf9fa2a25",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/main_command_files_impl.rs": "fnv1a64:1ef965ff8a5783ac",
+      "src/main_command_flatten_xml.rs": "fnv1a64:4356ba19bf9366dc",
+      "src/main_command_flatten_yaml.rs": "fnv1a64:3e38d718a61b4fe9",
+      "src/main_command_reveal_impl.rs": "fnv1a64:d80307195fe49fdc",
+      "src/main_command_tree_impl.rs": "fnv1a64:b5f6fd8378b34b1e",
+      "src/main_command_watch_impl.rs": "fnv1a64:2c846d2955f80b87",
+      "src/main_command_watch_query_impl.rs": "fnv1a64:03e1943b7ffab773",
+      "src/project_config.rs": "fnv1a64:20bd79b86b9d6e38",
+      "src/recur_git_main.rs": "fnv1a64:6021e0e7ee763fcb",
+      "src/recur_watch_dispatch.rs": "fnv1a64:e1bd9e637f301260",
+      "src/recur_watch_main.rs": "fnv1a64:e61ad29b93d6d2af",
+      "src/reveal_profiles.rs": "fnv1a64:9dd9186e9305dec9",
+      "src/watch_eventness.rs": "fnv1a64:ef0771c799490457",
+      "tests/checkpoint_writes.rs": "fnv1a64:23e4ff79a5c283c4",
+      "tests/init_writes.rs": "fnv1a64:14ab3d2f77d22c5d",
+      "tests/security_regressions.rs": "fnv1a64:bd8877f74b95be72",
+      "warps/main.release.security-029.contract.md": "fnv1a64:84dcb586d01a5976",
+      "warps/main.release.security-029.observations/checks-v1.txt": "fnv1a64:0d72095863d078ec",
+      "warps/main.release.security-029.project-writes.contract.md": "fnv1a64:12e6127430eb68c0",
+      "warps/main.release.security-029.project-writes.observations/checks-v1.txt": "fnv1a64:9dbf00053f79b22e"
+    }
+  }
+}

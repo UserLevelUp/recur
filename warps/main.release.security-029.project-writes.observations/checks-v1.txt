@@ -1,0 +1,53 @@
+Source 8d47250e2db61bf09386a4099f7720bbf9fa2a25 | Rust 1.85.0 | 2026-12-14
+
+cargo test --locked --test init_writes --test checkpoint_writes | Windows amd64
+test concurrent_entries_preserve_old_bytes_and_leave_hard_link_alone ... ok
+test checkpoint_cannot_replace_its_own_configuration ... ok
+test read_only_logs_and_directories_are_not_replaced ... ok
+test configured_log_stays_in_project_but_file_override_is_explicit ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.26s
+test fresh_init_is_local_and_force_preserves_history_and_hard_link_aliases ... ok
+test invalid_checkpoint_is_rejected_before_config_changes ... ok
+test analysis_is_read_only_and_a_config_directory_is_rejected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+cargo test --locked --test init_writes --test checkpoint_writes | Ubuntu 24.04 amd64 on WSL
+test read_only_logs_and_directories_are_not_replaced ... ok
+test checkpoint_cannot_replace_its_own_configuration ... ok
+test configured_parent_and_leaf_links_cannot_redirect_appends ... ok
+test configured_log_stays_in_project_but_file_override_is_explicit ... ok
+test configured_local_log_link_survives_init_and_append ... ok
+test concurrent_entries_preserve_old_bytes_and_leave_hard_link_alone ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test invalid_checkpoint_is_rejected_before_config_changes ... ok
+test analysis_is_read_only_and_a_config_directory_is_rejected ... ok
+test preserve_local_config_links_but_reject_a_shared_checkpoint_target ... ok
+test fresh_init_is_local_and_force_preserves_history_and_hard_link_aliases ... ok
+test linked_vault_config_and_checkpoints_stay_inside_the_project ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+Release-safe selection | Ubuntu 24.04 amd64 on WSL
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Release-safe selection | Windows amd64
+test result: ok. 122 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+test result: ok. 98 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+Julia 1.12.7 | release-safe | Windows amd64
+Project writes |  151    151  3.2s
+
+bash -n scripts/audit_dependencies.sh OK
+actionlint -shellcheck= -pyflakes= .github/workflows/ci.yml OK
+actionlint -shellcheck= -pyflakes= .github/workflows/release.yml OK
+actionlint -shellcheck= -pyflakes= .github/workflows/security.yml OK

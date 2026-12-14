@@ -12,4 +12,6 @@ warp.map = warps/main.release.security-029.project-writes.warp-map.json
 pull.first = read warps/main.release.security-029.project-writes.contract.md
 pull.then = compare warps/main.release.security-029.project-writes.initial.current.md with warps/main.release.security-029.project-writes.final.predicted.md
 verify = recur warp show main.release.security-029.project-writes --json
-observed.state = pending
+observed.state = complete
+
+Read the [observations](main.release.security-029.project-writes.verification.current.md) for tests and known limitations.

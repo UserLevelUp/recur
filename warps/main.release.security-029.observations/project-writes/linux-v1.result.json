@@ -1,0 +1,13 @@
+{
+  "schema": "warp-external-result-v1",
+  "kind": "test",
+  "outcome": "passed",
+  "exit_code": 0,
+  "tests": {
+    "discovered": 254,
+    "executed": 254,
+    "passed": 254,
+    "failed": 0,
+    "skipped": 0
+  }
+}

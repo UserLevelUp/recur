@@ -1,0 +1,35 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo +1.85.0 test --locked --bin recur main_command_status_impl::tests::inventory",
+  "project": "recur",
+  "configuration": "Locked Rust 1.85.0 test build in target/sec-test",
+  "platform": "win32",
+  "executed_at_unix": 1797276208,
+  "result_artifact": "warps/main.command.status.orientation.observations/project-writes-029/inventory-tests.result.json",
+  "result_fingerprint": "fnv1a64:46a20734d19fcdff",
+  "source": {
+    "revision": "8d47250e2db61bf09386a4099f7720bbf9fa2a25",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/filename_marker.rs": "fnv1a64:dc2eeeeef3af5ad7",
+      "src/lib.rs": "fnv1a64:2caabdba3b7dc214",
+      "src/main.rs": "fnv1a64:2a37a0b781d4b9e5",
+      "src/main_command_status_impl.rs": "fnv1a64:920ee05a53a08737",
+      "src/main_command_status_tests.rs": "fnv1a64:c4b8eb7d9fb0577b",
+      "src/project_config.rs": "fnv1a64:20bd79b86b9d6e38",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/inventory-tests.log.txt": "fnv1a64:b7c6475aa7d8780f",
+      "warps/main.command.status.orientation.observations/marker-help/inventory-tests.log.txt": "fnv1a64:9a30ff0f865f9cb7",
+      "warps/main.command.status.orientation.observations/project-writes-029/inventory-tests.log.txt": "fnv1a64:97f68bbfbc953207",
+      "warps/main.command.status.orientation.observations/release-028/inventory-tests.log.txt": "fnv1a64:7a4bc5f31114a307",
+      "warps/main.command.status.orientation.observations/security-029/inventory-tests.log.txt": "fnv1a64:e55fe28984dd09bc",
+      "warps/main.command.status.orientation.observations/tree-files-marker/inventory-tests.log.txt": "fnv1a64:36f505cca774e469"
+    }
+  }
+}

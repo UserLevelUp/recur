@@ -1,0 +1,18 @@
+{
+  "schema": "warp-evidence-refresh-v1",
+  "refresh_id": "project-writes-linux-v1",
+  "map": "warps/main.release.security-029.warp-map.json",
+  "warp_id": "main.release.security-029",
+  "bubble_uuid": "01a275d4-950d-762c-a57d-60f30da3c59c",
+  "slice_id": "paths",
+  "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+  "policy_hash": "fnv1a64:1a1d3694c508fa6e",
+  "layer": "warps/main.release.security-029.paths.verified-v1.warp-layer.json",
+  "layer_hash": "fnv1a64:5be337001245c25f",
+  "gate": "linux",
+  "from_reference": "evidence:warps/main.release.security-029.observations/linux-v1.evidence.json",
+  "from_hash": "fnv1a64:b235983177a587a4",
+  "to_reference": "evidence:warps/main.release.security-029.observations/project-writes/linux-v1.evidence.json",
+  "to_hash": "fnv1a64:6ad3217c35e744db",
+  "reason": "Rechecked the original safety criteria with the expanded project-write tests and updated CI workflow."
+}
