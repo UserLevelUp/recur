@@ -91,6 +91,10 @@ recur --version
 
 Chocolatey may show an earlier version during community review. You can also download the Windows x64 ZIP from [GitHub Releases](https://github.com/UserLevelUp/recur/releases/tag/v0.2.8), extract it and add its folder to PATH.
 
+#### Devcontainer image
+
+For the story of building and testing a smaller Recur-enabled devcontainer, see [Shrinking a Recur-enabled Devcontainer from 15.6 GB to 4.04 GB](https://dev.to/marc_noon/shrinking-a-recur-enabled-devcontainer-from-156-gb-to-404-gb-177).
+
 ## Quick Start
 
 From your project directory, try these read-only commands before setup.
