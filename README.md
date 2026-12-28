@@ -1,6 +1,6 @@
 <div align="center">
   <p>
-    <img src="choco/recur-icon.svg" alt="recur icon" width="128">
+    <img src="https://cdn.jsdelivr.net/gh/UserLevelUp/recur@main/choco/recur-icon.svg" alt="recur icon" width="128">
   </p>
   <p><em>Curly braces for semantic naming.</em></p>
   <h1>recur</h1>
