@@ -133,6 +133,13 @@ fn local_path(root: &Path, base: &Path, name: &str) -> Result<PathBuf> {
     Ok(candidate)
 }
 
+fn checked_source(root: &Path, path: &Path) -> Result<PathBuf> {
+    let path = path.canonicalize()?;
+    ensure!(path.starts_with(root), "Body escapes root");
+    ensure!(path.is_file(), "Guidance source must be a regular file");
+    Ok(path)
+}
+
 #[derive(Clone)]
 struct Node {
     configured: bool,
@@ -154,7 +161,7 @@ impl Registry {
     pub fn load(root: &Path) -> Result<Self> {
         let root = root.canonicalize()?;
         ensure!(root.is_dir(), "Reveal root must be a directory");
-        let loaded = project_config::load_nearest(&root)?;
+        let loaded = project_config::load_checked_nearest(&root)?;
         let reveal = loaded.as_ref().and_then(|c| c.reveal.as_ref());
         let suffix = reveal
             .and_then(|r| r.entry_suffix.as_deref())
@@ -193,7 +200,7 @@ impl Registry {
             );
             // Parent policy may classify an explicit child, but its profiles are
             // outside that child's inventory and must not leak into results.
-            if path.starts_with(root) {
+            if registry.base == root && path.starts_with(root) {
                 let bytes = fs::read(&path)?;
                 let value: toml::Value = toml::from_str(std::str::from_utf8(&bytes)?)?;
                 if let Some(value) = value.get("reveal") {
@@ -432,9 +439,17 @@ impl Registry {
             if !visited.insert((node.kind.clone(), node.id.clone())) {
                 continue;
             }
-            if let Some(c) = &node.capsule {
-                artifacts.push(json!({"type":node.kind,"id":node.id,"path":c.path,"hash":fs::read(&c.absolute_path).ok().map(|b|fingerprint(&b))}));
-            }
+            let capsule_hash = node.capsule.as_ref().and_then(|c| {
+                // The registry can outlive the directory contents it discovered.
+                let hash = checked_source(&self.root, &c.absolute_path)
+                    .and_then(|path| Ok(fingerprint(&fs::read(path)?)));
+                if let Err(error) = &hash {
+                    diagnostics.push(format!("{}:{} capsule: {error}", node.kind, node.id));
+                }
+                let hash = hash.ok();
+                artifacts.push(json!({"type":node.kind,"id":node.id,"path":c.path,"hash":hash}));
+                hash
+            });
             if node.kind == "persona" {
                 packet["persona"] = json!(node.id);
             }
@@ -505,8 +520,7 @@ impl Registry {
                     }
                 } else {
                     let result = (|| -> Result<()> {
-                        let path = path.canonicalize()?;
-                        ensure!(path.starts_with(&self.root), "Body escapes root");
+                        let path = checked_source(&self.root, &path)?;
                         if files.contains_key(&path) {
                             return Ok(());
                         }
@@ -533,7 +547,7 @@ impl Registry {
                             let end = rest
                                 .find("\n---")
                                 .context("Unclosed SKILL.md frontmatter")?;
-                            let metadata: serde_yaml::Value = serde_yaml::from_str(&rest[..end])?;
+                            let metadata: yaml_serde::Value = yaml_serde::from_str(&rest[..end])?;
                             for key in ["name", "description"] {
                                 ensure!(
                                     metadata[key].as_str().is_some_and(|v| !v.trim().is_empty()),
@@ -563,7 +577,7 @@ impl Registry {
                 }
             }
             if node.kind == "skill" {
-                skills.push(json!({"id":node.id,"status":status,"capsule_hash":node.capsule.as_ref().and_then(|c|fs::read(&c.absolute_path).ok()).map(|b|fingerprint(&b))}));
+                skills.push(json!({"id":node.id,"status":status,"capsule_hash":capsule_hash}));
             }
         }
         let mut skill_ids = BTreeSet::new();
@@ -592,25 +606,13 @@ pub fn init(root: &Path, dry_run: bool) -> Result<Value> {
 pub fn init_at(root: &Path, dry_run: bool, local: bool) -> Result<Value> {
     let root = root.canonicalize()?;
     ensure!(root.is_dir(), "Root must be a directory");
-    let path = if local {
-        root.join(".recur/config.toml")
-    } else {
-        root.ancestors()
-            .map(|p| p.join(".recur/config.toml"))
-            .find(|p| p.exists())
-            .unwrap_or_else(|| root.join(".recur/config.toml"))
-    };
-    let base = path
-        .parent()
-        .and_then(Path::parent)
-        .context("Invalid config path")?
-        .canonicalize()?;
-    local_path(&base, &base, ".recur/config.toml")?;
-    let original = if path.exists() {
-        fs::read_to_string(&path)?
-    } else {
-        String::new()
-    };
+    let (base, destination) = project_config::select_config(&root, local)?;
+    let path = base.join(".recur/config.toml");
+    let original = destination
+        .as_ref()
+        .map(fs::read_to_string)
+        .transpose()?
+        .unwrap_or_default();
     let mut document: toml_edit::DocumentMut = original.parse()?;
     let defaults: toml_edit::DocumentMut = DEFAULTS.parse()?;
     let value: toml::Value = toml::from_str(&original)?;
@@ -654,21 +656,133 @@ pub fn init_at(root: &Path, dry_run: bool, local: bool) -> Result<Value> {
     )?;
     let changed = updated != original;
     if changed && !dry_run {
-        fs::create_dir_all(path.parent().unwrap())?;
-        let mut temp = tempfile::NamedTempFile::new_in(path.parent().unwrap())?;
+        // Preserve a valid local link by replacing its checked target.
+        let target = destination.as_deref().unwrap_or(&path);
+        let parent = target.parent().context("Invalid config path")?;
+        if destination.is_none() {
+            fs::create_dir_all(parent)?;
+        }
+        ensure!(
+            project_config::checked_config(base)? == destination,
+            "Config changed during init"
+        );
+        let mut temp = tempfile::NamedTempFile::new_in(parent)?;
         temp.write_all(updated.as_bytes())?;
         temp.as_file().sync_all()?;
         ensure!(
-            (if path.exists() {
-                fs::read_to_string(&path)?
-            } else {
-                String::new()
-            }) == original,
+            project_config::checked_config(base)? == destination,
             "Config changed during init"
         );
-        temp.persist(&path).map_err(|e| e.error)?;
+        if destination.is_some() {
+            ensure!(
+                fs::read_to_string(target)? == original,
+                "Config changed during init"
+            );
+            temp.persist(target).map_err(|e| e.error)?;
+        } else {
+            temp.persist_noclobber(target).map_err(|e| e.error)?;
+        }
     }
     Ok(
         json!({"schema":"recur-reveal-init-v1","path":path,"scope":if local{"local"}else{"nearest-config"},"changed":changed,"dry_run":dry_run,"preview":updated,"mutation":if changed&&!dry_run{"config-written"}else{"none"}}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unusable_local_config_never_selects_parent_for_init() {
+        let dir = tempfile::tempdir().unwrap();
+        let parent = dir.path().join(".recur/config.toml");
+        fs::create_dir(parent.parent().unwrap()).unwrap();
+        fs::write(&parent, "# unchanged\n").unwrap();
+        let child = dir.path().join("child");
+        fs::create_dir(&child).unwrap();
+        fs::write(child.join(".recur"), "occupied").unwrap();
+
+        assert!(init(&child, false).is_err());
+        assert_eq!(fs::read_to_string(parent).unwrap(), "# unchanged\n");
+        assert_eq!(
+            fs::read_to_string(child.join(".recur")).unwrap(),
+            "occupied"
+        );
+    }
+
+    #[test]
+    fn packets_require_regular_bodies_and_recheck_discovered_capsules() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let capsule = root.join("guide.recur.md");
+        let body = root.join("guide.md");
+        fs::create_dir(root.join(".recur")).unwrap();
+        fs::write(
+            root.join(".recur/config.toml"),
+            "[reveal.personas.reader]\nskills=['guide']\n",
+        )
+        .unwrap();
+        fs::write(&capsule, "artifact.type = skill\nskill.path = guide.md\n").unwrap();
+        fs::create_dir(&body).unwrap();
+        let registry = Registry::load(root).unwrap();
+        let packet = || registry.packet("reader", None, 16, 65536);
+        let result = packet();
+        assert_eq!(result["state"], "blocked");
+        assert!(result["diagnostics"].to_string().contains("regular file"));
+        assert_eq!(result["sources"], json!([]));
+
+        fs::remove_dir(&body).unwrap();
+        fs::write(body, "guidance").unwrap();
+        assert_eq!(packet()["state"], "ready");
+        fs::remove_file(&capsule).unwrap();
+        fs::create_dir(&capsule).unwrap();
+        let result = packet();
+        assert_eq!(result["state"], "blocked");
+        assert!(result["artifacts"][0]["hash"].is_null());
+        assert!(result["skills"][0]["capsule_hash"].is_null());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn external_or_dangling_config_links_fail_before_read_or_write() {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("child");
+        let link = project.join(".recur/config.toml");
+        fs::create_dir_all(link.parent().unwrap()).unwrap();
+        let external = dir.path().join("external.toml");
+        fs::write(&external, "PRIVATE_LINE = [invalid").unwrap();
+        std::os::unix::fs::symlink(&external, &link).unwrap();
+        let error = Registry::load(&project).err().unwrap();
+        assert!(error.to_string().contains("escapes project root"));
+        assert!(!format!("{error:#}").contains("PRIVATE_LINE"));
+        assert!(init(&project, false).is_err());
+
+        fs::remove_file(&external).unwrap();
+        assert!(init_at(&project, false, true).is_err());
+        assert_eq!(fs::read_link(&link).unwrap(), external);
+        assert!(!external.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn in_project_config_link_is_preserved_without_exposing_parent_profiles() {
+        let dir = tempfile::tempdir().unwrap();
+        let child = dir.path().join("child");
+        let target = child.join("project.toml");
+        let link = dir.path().join(".recur/config.toml");
+        fs::create_dir(&child).unwrap();
+        fs::create_dir(link.parent().unwrap()).unwrap();
+        fs::write(&target, "[reveal.personas.private]\nskills=[]\n").unwrap();
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        init(dir.path(), false).unwrap();
+        assert_eq!(fs::read_link(link).unwrap(), target);
+        assert_eq!(init(dir.path(), false).unwrap()["changed"], false);
+        let packet = |root| {
+            Registry::load(root)
+                .unwrap()
+                .packet("private", None, 16, 65536)
+        };
+        assert_eq!(packet(dir.path())["state"], "ready");
+        assert_eq!(packet(&child)["state"], "blocked");
+    }
 }

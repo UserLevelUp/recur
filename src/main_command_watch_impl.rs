@@ -5,7 +5,6 @@
 use anyhow::Context;
 use notify::{recommended_watcher, Event, EventKind, RecursiveMode, Watcher};
 use recur::parser::{HierarchicalName, HierarchyPattern};
-use recur::project_config;
 use serde::Serialize;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -20,6 +19,7 @@ use walkdir::WalkDir;
 const WATCH_STATE_DIR: &str = ".recur/watch";
 const STATUS_PREFIX: &str = "recur-watch.";
 const STATUS_SUFFIX: &str = ".status.current.md";
+const STAGING_SUFFIX: &str = ".status.current.md.tmp";
 
 enum WatchFormat {
     Oneline,
@@ -46,9 +46,10 @@ struct WatchRuntime {
     last_event_at: Option<String>,
 }
 
+#[derive(Clone)]
 struct WatchStateWriter {
     id: String,
-    path: PathBuf,
+    root: PathBuf,
     started_at: String,
 }
 
@@ -66,20 +67,21 @@ pub fn execute(
     poll_framing: Option<String>,
     separator: char,
 ) -> anyhow::Result<()> {
+    validate_dir(&dir)?;
     let state_writer = watch_id
-        .as_ref()
-        .map(|id| WatchStateWriter::new(id.clone(), &dir));
+        .map(|id| WatchStateWriter::new(id, &dir))
+        .transpose()?;
     let result = execute_inner(
         filter.clone(),
         dir.clone(),
         format.clone(),
         poll_framing.clone(),
         separator,
-        state_writer,
+        state_writer.clone(),
     );
 
     if let Err(error) = &result {
-        if let Some(writer) = WatchStateWriter::from_id_for_rejection(&watch_id, &dir) {
+        if let Some(writer) = state_writer {
             let request = WatchStateRequest {
                 filter: &filter,
                 dir: &dir,
@@ -125,7 +127,6 @@ fn execute_inner(
         runtime: RefCell::new(WatchRuntime::default()),
     };
 
-    validate_dir(&config.dir)?;
     write_active_state(&config)?;
 
     if let Some(seconds) = config.poll_framing {
@@ -248,12 +249,22 @@ fn run_poll_loop(config: &WatchConfig, seconds: u64) -> anyhow::Result<()> {
 // Exclude these writes before filtering so neither one watcher nor a pair
 // in the same or nested domains can trigger an endless update cycle.
 fn is_watch_feedback(config: &WatchConfig, path: &Path) -> bool {
-    config.state_writer.is_some()
-        && path.parent().is_some_and(|dir| dir.ends_with(WATCH_STATE_DIR))
+    if config.state_writer.is_none() {
+        return false;
+    }
+    // Creating or renaming the staged file can also modify its parent.
+    if path.ends_with(WATCH_STATE_DIR) {
+        return true;
+    }
+    path.parent()
+        .is_some_and(|dir| dir.ends_with(WATCH_STATE_DIR))
         && path
             .file_name()
             .and_then(|name| name.to_str())
-            .is_some_and(|name| name.starts_with(STATUS_PREFIX) && name.ends_with(STATUS_SUFFIX))
+            .is_some_and(|name| {
+                name.starts_with(STATUS_PREFIX)
+                    && (name.ends_with(STATUS_SUFFIX) || name.ends_with(STAGING_SUFFIX))
+            })
 }
 
 fn emit_notify_event(config: &WatchConfig, event: Event) -> anyhow::Result<()> {
@@ -401,22 +412,16 @@ struct WatchStateRequest<'a> {
 }
 
 impl WatchStateWriter {
-    fn new(id: String, dir: &Path) -> Self {
-        let root = resolve_state_root(dir);
-        let safe_id = sanitize_watch_id(&id);
-        let path = root
-            .join(WATCH_STATE_DIR)
-            .join(format!("{STATUS_PREFIX}{safe_id}{STATUS_SUFFIX}"));
-
-        Self {
-            id: safe_id,
-            path,
+    fn new(id: String, dir: &Path) -> anyhow::Result<Self> {
+        anyhow::ensure!(
+            !id.trim().is_empty() && !id.chars().any(char::is_control),
+            "watch id must be nonempty and contain no control characters"
+        );
+        Ok(Self {
+            id: sanitize_watch_id(&id),
+            root: recur::watch_eventness::status_root(dir)?,
             started_at: now_stamp(),
-        }
-    }
-
-    fn from_id_for_rejection(id: &Option<String>, dir: &Path) -> Option<Self> {
-        id.as_ref().map(|id| Self::new(id.clone(), dir))
+        })
     }
 
     fn write_active(
@@ -445,11 +450,6 @@ impl WatchStateWriter {
         request: &WatchStateRequest<'_>,
         runtime: &WatchRuntime,
     ) -> anyhow::Result<()> {
-        if let Some(parent) = self.path.parent() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("failed to create '{}'", parent.display()))?;
-        }
-
         let poll_framing = request.poll_framing.unwrap_or("");
         let last_event_at = runtime.last_event_at.as_deref().unwrap_or("");
         let body = format!(
@@ -470,27 +470,34 @@ impl WatchStateWriter {
             runtime.filtered_out,
         );
 
-        fs::write(&self.path, body)
-            .with_context(|| format!("failed to write '{}'", self.path.display()))
+        publish_status(&self.root, &self.id, &body)
     }
 }
 
-fn resolve_state_root(dir: &Path) -> PathBuf {
-    if dir.join(".recur").exists() {
-        return dir.to_path_buf();
+pub(super) fn status_path(root: &Path, id: &str) -> anyhow::Result<PathBuf> {
+    let dir = recur::watch_eventness::status_directory(root, true)?;
+    let id = sanitize_watch_id(id);
+    let path = dir.join(format!("{STATUS_PREFIX}{id}{STATUS_SUFFIX}"));
+    match fs::symlink_metadata(&path) {
+        Ok(meta) => anyhow::ensure!(meta.is_file(), "watch status must be a regular file"),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e.into()),
     }
+    Ok(path)
+}
 
-    if let Ok(Some(config)) = project_config::load_nearest(dir) {
-        return config.project_root;
-    }
-
-    if dir.is_dir() {
-        return dir.to_path_buf();
-    }
-
-    dir.parent()
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| PathBuf::from("."))
+// Recheck the directory for every update. Replacing the directory entry also
+// protects unrelated files that share a hard link with an existing status.
+pub(super) fn publish_status(root: &Path, id: &str, body: &str) -> anyhow::Result<()> {
+    let path = status_path(root, id)?;
+    let mut file = tempfile::Builder::new()
+        .prefix(STATUS_PREFIX)
+        .suffix(STAGING_SUFFIX)
+        .tempfile_in(path.parent().context("missing watch status directory")?)?;
+    file.write_all(body.as_bytes())?;
+    file.persist(&path)
+        .with_context(|| format!("failed to publish '{}'", path.display()))?;
+    Ok(())
 }
 
 fn sanitize_watch_id(id: &str) -> String {
@@ -503,7 +510,11 @@ fn sanitize_watch_id(id: &str) -> String {
 }
 
 fn escape_value(value: &str) -> String {
-    value.replace('\\', "\\\\").replace('"', "\\\"")
+    value
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\r', "\\r")
+        .replace('\n', "\\n")
 }
 
 fn now_stamp() -> String {
@@ -527,6 +538,77 @@ mod tests {
     use super::*;
 
     #[test]
+    fn status_publishing_does_not_truncate_hard_links() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path().join("project");
+        fs::create_dir(&root)?;
+        let target = dir.path().join("unrelated.txt");
+        fs::write(&target, "untouched")?;
+        let path = status_path(&root, "test")?;
+        fs::hard_link(&target, &path)?;
+        publish_status(&root, "test", "new status")?;
+        assert_eq!(fs::read_to_string(target)?, "untouched");
+        assert_eq!(fs::read_to_string(path)?, "new status");
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn status_publishing_rejects_linked_files() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = status_path(dir.path(), "test")?;
+        let target = dir.path().join("unrelated.txt");
+        std::os::unix::fs::symlink(&target, &path)?;
+        assert!(publish_status(dir.path(), "test", "new status").is_err());
+        assert!(!target.exists());
+        assert_eq!(fs::read_link(path)?, target);
+        Ok(())
+    }
+
+    #[test]
+    fn missing_watch_root_is_not_created() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let missing = dir.path().join("absent/watch");
+        let result = execute(
+            Some("test".into()),
+            "**".into(),
+            missing,
+            "json".into(),
+            None,
+            '.',
+        );
+        assert!(result.is_err());
+        assert!(fs::read_dir(dir.path())?.next().is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn rejected_status_preserves_single_line_fields() -> anyhow::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let root = dir.path();
+        fs::create_dir(root.join(".recur"))?;
+        assert!(WatchStateWriter::new("test\nid".into(), root).is_err());
+        let result = execute(
+            Some("test".into()),
+            "**".into(),
+            root.into(),
+            "bad\r\nack = accepted".into(),
+            None,
+            '.',
+        );
+        assert!(result.is_err());
+        let text =
+            fs::read_to_string(root.join(".recur/watch/recur-watch.test.status.current.md"))?;
+        let acks: Vec<_> = text
+            .lines()
+            .filter(|line| line.starts_with("ack ="))
+            .collect();
+        assert_eq!(acks, ["ack = \"rejected\""]);
+        assert!(text.contains("bad\\r\\nack = accepted"));
+        Ok(())
+    }
+
+    #[test]
     fn state_writes_do_not_feed_back_into_stream_or_poll() -> anyhow::Result<()> {
         let root = tempfile::tempdir()?;
         let dir = root.path();
@@ -540,7 +622,7 @@ mod tests {
             poll_framing: None,
             poll_framing_raw: None,
             mode: "stream",
-            state_writer: Some(WatchStateWriter::new("own".into(), dir)),
+            state_writer: Some(WatchStateWriter::new("own".into(), dir)?),
             runtime: RefCell::default(),
         };
         let mut event = Event::new(EventKind::Modify(notify::event::ModifyKind::Any));
@@ -548,12 +630,13 @@ mod tests {
             dir.join(".recur/watch/recur-watch.own.status.current.md"),
             dir.join(".recur/watch/recur-watch.peer.status.current.md"),
             dir.join("child/.recur/watch/recur-watch.worker.status.current.md"),
+            dir.join(".recur/watch/recur-watch.staged.status.current.md.tmp"),
         ] {
             fs::create_dir_all(path.parent().unwrap())?;
             fs::write(&path, "original")?;
             event = event.add_path(path);
         }
-        emit_notify_event(&config, event)?;
+        emit_notify_event(&config, event.add_path(dir.join(".recur/watch")))?;
         assert_eq!(config.runtime.borrow().filtered_out, 0);
         assert_eq!(config.runtime.borrow().events_seen, 0);
 
@@ -570,9 +653,9 @@ mod tests {
         assert_eq!(polled.len(), 2);
         assert!(polled.contains_key(&user_record) && polled.contains_key(&other));
 
-        // An unnamed observer never writes status, so it can inspect all five files.
+        // An unnamed observer never writes status, so it can inspect all six files.
         config.state_writer = None;
-        assert_eq!(collect_matching_mtimes(&config)?.len(), 5);
+        assert_eq!(collect_matching_mtimes(&config)?.len(), 6);
         Ok(())
     }
 }

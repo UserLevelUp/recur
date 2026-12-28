@@ -7,7 +7,7 @@ use recur::parser::{HierarchicalName, HierarchyPattern};
 use recur::r#trait::read_resolved_paths_from_stdin;
 use recur::search::{FileSearcher, SearchOptions};
 use recur::tree::HierarchyTree;
-use std::io::{self, Write};
+use std::io::{self, IsTerminal, Write};
 use std::path::PathBuf;
 use std::process;
 
@@ -26,7 +26,7 @@ pub fn execute_prefixes(
         None
     };
     let report = recur::tree_prefixes::collect_with_marker(&options, input, marker)?;
-    if json || !atty::is(atty::Stream::Stdout) {
+    if json || !io::stdout().is_terminal() {
         emit(serde_json::to_string_pretty(&report)? + "\n")
     } else {
         emit(recur::tree_prefixes::render(
@@ -149,7 +149,7 @@ pub fn execute_configured(
     let tree = HierarchyTree::from_lane_paths(&tree_base, &files, display_separator, show_sep);
     emit_tree(
         &tree,
-        json || !atty::is(atty::Stream::Stdout),
+        json || !io::stdout().is_terminal(),
         unicode,
         show_count,
     )
@@ -166,13 +166,11 @@ pub fn execute_with_separators(
     separators: Vec<char>,
     replace_default: Option<char>,
     show_sep: bool,
-    mut json: bool,
+    json: bool,
     marker: Option<&MarkerFilter>,
 ) -> anyhow::Result<()> {
     // Auto-enable JSON when output is piped (not going to terminal)
-    if !json && !atty::is(atty::Stream::Stdout) {
-        json = true;
-    }
+    let json = json || !io::stdout().is_terminal();
 
     // If only one separator, use simple path
     if separators.len() == 1 && replace_default.is_none() && !show_sep {

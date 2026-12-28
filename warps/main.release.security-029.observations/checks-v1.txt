@@ -1,0 +1,23 @@
+2026-12-14 | revision 9a7f84a40d103c29f032d720691883b57f0e43b0
+
+Dependency gate | cargo-audit 0.23.0 | same script, different lockfiles
+7552bff | expected rejection | exit 1 | 6 vulnerability advisories, 5 denied warnings
+9a7f84a | accepted | exit 0 | 164 dependencies, 0 vulnerability advisories, 0 warnings
+
+Linux gate | Rust 1.85.0 | release-safe | exit 0
+test result: ok. 124 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 97 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+Windows gate | Rust 1.85.0 | release-safe | security_regressions | exit 0
+test watch_query_keeps_paths_relative_and_does_not_create_state ... ok
+test redirected_tree_and_files_retain_automatic_json ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+Workflow gate | exit 0 for each command
+bash -n scripts/audit_dependencies.sh
+actionlint -shellcheck= -pyflakes= .github/workflows/ci.yml
+actionlint -shellcheck= -pyflakes= .github/workflows/release.yml
+actionlint -shellcheck= -pyflakes= .github/workflows/security.yml

@@ -1,0 +1,23 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "bash scripts/audit_dependencies.sh",
+  "project": "recur",
+  "configuration": "original 0.2.8 lockfile must fail and candidate must pass, no ignores",
+  "platform": "Ubuntu 24.04 x86_64 (WSL)",
+  "executed_at_unix": 1797273235,
+  "result_artifact": "warps/main.release.security-029.observations/audit-v1.result.json",
+  "result_fingerprint": "fnv1a64:4bcb14f83b189015",
+  "source": {
+    "revision": "9a7f84a40d103c29f032d720691883b57f0e43b0",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "scripts/audit_dependencies.sh": "fnv1a64:9e8e85efaf6e217b",
+      "warps/main.release.security-029.contract.md": "fnv1a64:84dcb586d01a5976",
+      "warps/main.release.security-029.initial.current.md": "fnv1a64:4c64fb44310f19c7",
+      "warps/main.release.security-029.observations/checks-v1.txt": "fnv1a64:0d72095863d078ec"
+    }
+  }
+}

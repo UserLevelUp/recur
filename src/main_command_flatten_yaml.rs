@@ -6,7 +6,7 @@ pub fn flatten_yaml(
     separator: char,
     max_depth: usize,
 ) -> anyhow::Result<Vec<FlatEntry>> {
-    let value: serde_json::Value = serde_yaml::from_str(content)?;
+    let value: serde_json::Value = yaml_serde::from_str(content)?;
     let mut entries = Vec::new();
     flatten_json_value(&value, "", separator, max_depth, 0, &mut entries);
     Ok(entries)

@@ -184,3 +184,11 @@
 # Shared filename marker inputs used by status, tree and files.
 /src/filename_marker.rs text eol=lf
 /tests/filename_markers.rs text eol=lf
+
+# Reproducible inputs to the 0.2.9 security verification.
+/.github/workflows/ci.yml text eol=lf
+/.github/workflows/release.yml text eol=lf
+/.github/workflows/security.yml text eol=lf
+/scripts/audit_dependencies.sh text eol=lf
+/src/recur_watch_dispatch.rs text eol=crlf
+/tests/security_regressions.rs text eol=lf

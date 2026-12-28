@@ -1,0 +1,34 @@
+{
+  "schema": "warp-external-evidence-v1",
+  "kind": "test",
+  "producer": "cargo +1.85.0 test --locked --bin recur main_command_status_impl::tests::vocabulary",
+  "project": "recur",
+  "configuration": "Locked Rust 1.85.0 test build in target/sec-test",
+  "platform": "win32",
+  "executed_at_unix": 1797273390,
+  "result_artifact": "warps/main.command.status.orientation.observations/security-029/scope-vocabulary-tests.result.json",
+  "result_fingerprint": "fnv1a64:79d1705b5ef00c74",
+  "source": {
+    "revision": "9a7f84a40d103c29f032d720691883b57f0e43b0",
+    "dirty": true,
+    "files": {
+      "Cargo.lock": "fnv1a64:0bb26a2bfc59d984",
+      "Cargo.toml": "fnv1a64:4b6e7500854bc3cf",
+      "src/filename_marker.rs": "fnv1a64:dc2eeeeef3af5ad7",
+      "src/lib.rs": "fnv1a64:2caabdba3b7dc214",
+      "src/main.rs": "fnv1a64:2a37a0b781d4b9e5",
+      "src/main_command_status_impl.rs": "fnv1a64:920ee05a53a08737",
+      "src/main_command_status_tests.rs": "fnv1a64:c4b8eb7d9fb0577b",
+      "src/project_config.rs": "fnv1a64:14280b0968019893",
+      "src/trait/separator.rs": "fnv1a64:96a1907e9cdad8ae",
+      "src/warp_discovery.rs": "fnv1a64:07d2a0df43113c52",
+      "src/warp_policy.rs": "fnv1a64:7d8f923f54a99f6d",
+      "warps/main.command.status.orientation.contract.md": "fnv1a64:aa21d9b02a4b4b16",
+      "warps/main.command.status.orientation.observations/marker-help/scope-vocabulary-tests.log.txt": "fnv1a64:52395963061df53f",
+      "warps/main.command.status.orientation.observations/release-028/scope-vocabulary-tests.log.txt": "fnv1a64:bad590af88e7dc74",
+      "warps/main.command.status.orientation.observations/scope-vocabulary-tests.log.txt": "fnv1a64:1270324a2bbcf690",
+      "warps/main.command.status.orientation.observations/security-029/scope-vocabulary-tests.log.txt": "fnv1a64:dd9e5615c22e486c",
+      "warps/main.command.status.orientation.observations/tree-files-marker/scope-vocabulary-tests.log.txt": "fnv1a64:12d82f0cef31354f"
+    }
+  }
+}

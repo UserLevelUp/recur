@@ -1,0 +1,22 @@
+cargo +1.85.0 test --locked --bin recur main_command_status_impl::tests::vocabulary
+warning: variant `Element` is never constructed
+  --> src\main_command_flatten_impl.rs:32:5
+   |
+31 | pub enum EntryKind {
+   |          --------- variant in this enum
+32 |     Element,
+   |     ^^^^^^^
+   |
+   = note: `EntryKind` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: `recur` (bin "recur" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src\main.rs (target\sec-test\debug\deps\recur-5511c638f9d389ac.exe)
+
+running 3 tests
+test main_command_status_impl::tests::vocabulary::unconfigured_fallback_and_observed_endings ... ok
+test main_command_status_impl::tests::vocabulary::explicit_boundaries_and_missing_lane ... ok
+test main_command_status_impl::tests::vocabulary::literal_compound_and_ambiguous_classification ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.01s

@@ -2,7 +2,7 @@
 //!
 //! Phase 1 goal: make separator policy project-aware without rigid schemas.
 
-use anyhow::{Context, Result};
+use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -293,6 +293,57 @@ impl RecurConfig {
         };
         normalized_components(&relative)
     }
+}
+
+// Check each component before reading TOML. A broken link or an inaccessible
+// config is an error, never permission to initialize an ancestor instead.
+pub(crate) fn checked_config(project: &Path) -> Result<Option<PathBuf>> {
+    let mut path = project.to_path_buf();
+    for name in [RECUR_DIR, CONFIG_FILE] {
+        path.push(name);
+        match fs::symlink_metadata(&path) {
+            Ok(_) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e.into()),
+        }
+        path = path.canonicalize()?;
+        ensure!(
+            path.starts_with(project),
+            "Configuration escapes project root"
+        );
+        if name == RECUR_DIR {
+            ensure!(path.is_dir(), ".recur must be a directory");
+        } else {
+            ensure!(path.is_file(), "Configuration must be a regular file");
+        }
+    }
+    Ok(Some(path))
+}
+
+pub(crate) fn select_config(root: &Path, local: bool) -> Result<(&Path, Option<PathBuf>)> {
+    for project in root.ancestors() {
+        let config = checked_config(project)?;
+        if local || config.is_some() {
+            return Ok((project, config));
+        }
+    }
+    Ok((root, None))
+}
+
+/// Like load_nearest, but validate each path component before loading TOML.
+pub(crate) fn load_checked_nearest(root: &Path) -> Result<Option<RecurConfig>> {
+    let (project, config) = select_config(root, false)?;
+    let Some(path) = config else {
+        return Ok(None);
+    };
+    let text = fs::read_to_string(&path)?;
+    RecurConfig::from_toml(project.to_path_buf(), path, &text).map(Some)
+}
+
+/// For companions reading policy sections without deserializing the entire project.
+pub fn checked_config_path(start: &Path) -> Result<Option<PathBuf>> {
+    let root = start.canonicalize()?;
+    Ok(select_config(&root, false)?.1)
 }
 
 pub fn load_nearest(start: &Path) -> Result<Option<RecurConfig>> {

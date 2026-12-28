@@ -1,0 +1,18 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.release.security-029",
+  "slice_id": "paths",
+  "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:399ff09aefb6581a52383af519222071e16a692ebfbcbb6edf3620697f366d59",
+  "evidence": {
+    "linux": [
+      "evidence:warps/main.release.security-029.observations/linux-v1.evidence.json"
+    ],
+    "windows": [
+      "evidence:warps/main.release.security-029.observations/windows-v1.evidence.json"
+    ]
+  },
+  "reason": null
+}

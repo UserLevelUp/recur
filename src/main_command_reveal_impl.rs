@@ -120,7 +120,7 @@ pub fn execute(
     if !requested_root.is_dir() {
         anyhow::bail!("Reveal root must be a directory");
     }
-    let loaded = project_config::load_nearest(&requested_root)?;
+    let loaded = project_config::load_checked_nearest(&requested_root)?;
     let config_root = loaded
         .as_ref()
         .map(|c| c.project_root.clone())

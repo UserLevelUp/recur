@@ -1,14 +1,13 @@
 //! Opinionated polling coordinator; each pass reuses companion claims/readiness.
+use crate::main_command_watch_impl::{publish_status, status_path};
 use anyhow::{ensure, Context, Result};
 use serde_json::{json, Value};
-use std::{fs, io::Write, path::Path, process::Command, thread, time::Duration};
+use std::{fs, path::Path, process::Command, thread, time::Duration};
 
 pub fn coordinate(root: &Path, warp: &str, confirm: bool, cycles: u64) -> Result<()> {
+    ensure!(!warp.chars().any(char::is_control), "invalid Warp id");
     let root = root.canonicalize()?;
-    let config = root
-        .ancestors()
-        .map(|p| p.join(".recur/config.toml"))
-        .find(|p| p.is_file())
+    let config = recur::project_config::checked_config_path(&root)?
         .context("coordinator requires project configuration")?;
     let settings: toml::Value = toml::from_str(&fs::read_to_string(config)?)?;
     let poll = match settings
@@ -34,17 +33,9 @@ pub fn coordinate(root: &Path, warp: &str, confirm: bool, cycles: u64) -> Result
         actor.is_file(),
         "coordinator requires sibling recur-warp binary"
     );
-    let status_dir = root.join(".recur/watch");
-    let status = status_dir.join(format!(
-        "recur-watch.dispatch-{}.status.current.md",
-        recur::warp_dispatch::key(warp)
-    ));
+    let id = format!("dispatch-{}", recur::warp_dispatch::key(warp));
     if confirm {
-        fs::create_dir_all(&status_dir)?;
-        ensure!(
-            status_dir.canonicalize()?.starts_with(&root),
-            "watch status directory outside root"
-        );
+        status_path(&root, &id)?;
     }
     let mut pass = 0;
     loop {
@@ -104,11 +95,11 @@ pub fn coordinate(root: &Path, warp: &str, confirm: bool, cycles: u64) -> Result
             || (active == 0 && !waiting && dispatch["launched"].as_array().unwrap().is_empty())
             || cycles > 0 && pass >= cycles;
         if confirm {
-            let body = format!("watch.id = dispatch-{}\nstate = {}\nack = accepted\nmode = dispatch\nfilter = worker.**\nwarp.id = {warp}\npasses = {pass}\nactive = {active}\n",recur::warp_dispatch::key(warp),if done {"stopped"} else {"active"});
-            let mut file = tempfile::NamedTempFile::new_in(&status_dir)?;
-            file.write_all(body.as_bytes())?;
-            file.persist(&status)
-                .map_err(|e| anyhow::anyhow!("watch status publication: {e}"))?;
+            let body = format!(
+                "watch.id = {id}\nstate = {}\nack = accepted\nmode = dispatch\nfilter = worker.**\nwarp.id = {warp}\npasses = {pass}\nactive = {active}\n",
+                if done { "stopped" } else { "active" }
+            );
+            publish_status(&root, &id, &body)?;
         }
         println!(
             "{}",

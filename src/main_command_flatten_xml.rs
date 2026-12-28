@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-use quick_xml::events::Event;
+use quick_xml::escape::resolve_predefined_entity;
+use quick_xml::events::{BytesStart, Event};
 use quick_xml::Reader;
 
 use crate::main_command_flatten_impl::{EntryKind, FlatEntry};
@@ -12,92 +13,97 @@ struct XmlNode {
     children: Vec<XmlNode>,
 }
 
+// Both walking the tree and dropping it use the call stack. The output
+// --max-depth option does not limit the parser's allocation or nesting.
+const MAX_XML_DEPTH: usize = 256;
+
+impl XmlNode {
+    fn from_element(element: &BytesStart<'_>, depth: usize) -> anyhow::Result<Self> {
+        anyhow::ensure!(
+            depth <= MAX_XML_DEPTH,
+            "XML nesting exceeds {MAX_XML_DEPTH} levels"
+        );
+        let mut attributes = Vec::new();
+        for attr in element.attributes() {
+            let attr = attr?;
+            attributes.push((
+                std::str::from_utf8(attr.key.as_ref())?.to_owned(),
+                std::str::from_utf8(&attr.value)?.to_owned(),
+            ));
+        }
+        Ok(Self {
+            name: std::str::from_utf8(element.name().as_ref())?.to_owned(),
+            attributes,
+            text: String::new(),
+            children: Vec::new(),
+        })
+    }
+
+    fn append_text(&mut self, text: &str) {
+        let text = text.trim();
+        if !text.is_empty() {
+            if !self.text.is_empty() {
+                self.text.push(' ');
+            }
+            self.text.push_str(text);
+        }
+    }
+}
+
 fn parse_xml_tree(xml: &str) -> anyhow::Result<Vec<XmlNode>> {
     let mut reader = Reader::from_str(xml);
-    let mut root_nodes: Vec<XmlNode> = Vec::new();
+    reader.config_mut().expand_empty_elements = true;
+    let mut root_nodes = Vec::new();
     let mut stack: Vec<XmlNode> = Vec::new();
+    let mut text = String::new();
 
     loop {
-        match reader.read_event() {
-            Ok(Event::Start(ref e)) => {
-                let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
-                let mut attrs = Vec::new();
-                for attr in e.attributes().flatten() {
-                    let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
-                    let val = String::from_utf8_lossy(&attr.value).to_string();
-                    attrs.push((key, val));
-                }
-                stack.push(XmlNode {
-                    name,
-                    attributes: attrs,
-                    text: String::new(),
-                    children: Vec::new(),
-                });
+        let event = reader
+            .read_event()
+            .map_err(|e| anyhow::anyhow!("XML parse error: {e}"))?;
+        // quick-xml emits character/entity references as separate events.
+        // Trim only at markup boundaries, preserving spaces around each reference.
+        if !matches!(event, Event::Text(_) | Event::GeneralRef(_)) && !text.is_empty() {
+            if let Some(node) = stack.last_mut() {
+                node.append_text(&text);
             }
-            Ok(Event::Empty(ref e)) => {
-                let name = String::from_utf8_lossy(e.name().as_ref()).to_string();
-                let mut attrs = Vec::new();
-                for attr in e.attributes().flatten() {
-                    let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
-                    let val = String::from_utf8_lossy(&attr.value).to_string();
-                    attrs.push((key, val));
-                }
-                let node = XmlNode {
-                    name,
-                    attributes: attrs,
-                    text: String::new(),
-                    children: Vec::new(),
-                };
+            text.clear();
+        }
+        match event {
+            Event::Start(e) => stack.push(XmlNode::from_element(&e, stack.len() + 1)?),
+            Event::End(_) => {
+                let node = stack
+                    .pop()
+                    .ok_or_else(|| anyhow::anyhow!("Unexpected XML end tag"))?;
                 if let Some(parent) = stack.last_mut() {
                     parent.children.push(node);
                 } else {
                     root_nodes.push(node);
                 }
             }
-            Ok(Event::End(_)) => {
-                if let Some(node) = stack.pop() {
-                    if let Some(parent) = stack.last_mut() {
-                        parent.children.push(node);
-                    } else {
-                        root_nodes.push(node);
-                    }
+            Event::Text(e) => text.push_str(&e.decode()?),
+            Event::GeneralRef(e) => {
+                if let Some(ch) = e.resolve_char_ref()? {
+                    text.push(ch);
+                } else {
+                    let name = e.decode()?;
+                    let value = resolve_predefined_entity(&name)
+                        .ok_or_else(|| anyhow::anyhow!("Unsupported XML entity reference"))?;
+                    text.push_str(value);
                 }
             }
-            Ok(Event::Text(ref e)) => {
-                let text = e.unescape().unwrap_or_default().to_string();
-                let trimmed = text.trim().to_string();
-                if !trimmed.is_empty() {
-                    if let Some(current) = stack.last_mut() {
-                        if current.text.is_empty() {
-                            current.text = trimmed;
-                        } else {
-                            current.text.push(' ');
-                            current.text.push_str(&trimmed);
-                        }
-                    }
+            Event::CData(e) => {
+                if let Some(node) = stack.last_mut() {
+                    node.append_text(&e.decode()?);
                 }
             }
-            Ok(Event::CData(ref e)) => {
-                let text = String::from_utf8_lossy(e.as_ref()).to_string();
-                let trimmed = text.trim().to_string();
-                if !trimmed.is_empty() {
-                    if let Some(current) = stack.last_mut() {
-                        if current.text.is_empty() {
-                            current.text = trimmed;
-                        } else {
-                            current.text.push(' ');
-                            current.text.push_str(&trimmed);
-                        }
-                    }
-                }
+            Event::Eof => {
+                anyhow::ensure!(stack.is_empty(), "Unclosed XML element");
+                return Ok(root_nodes);
             }
-            Ok(Event::Eof) => break,
-            Ok(_) => {}
-            Err(e) => return Err(anyhow::anyhow!("XML parse error: {}", e)),
+            _ => {}
         }
     }
-
-    Ok(root_nodes)
 }
 
 fn flatten_xml_tree(
@@ -172,4 +178,30 @@ pub fn flatten_xml(
     let mut entries = Vec::new();
     flatten_xml_tree(&nodes, "", separator, max_depth, 0, &mut entries);
     Ok(entries)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn references_preserve_text_boundaries_and_cdata_is_literal() {
+        let xml = "<p>A&amp;B &lt; &#67;&#x44;<![CDATA[&amp;]]></p>";
+        let entries = flatten_xml(xml, '.', 0).unwrap();
+        assert_eq!(entries[0].value.as_deref(), Some("A&B < CD &amp;"));
+    }
+
+    #[test]
+    fn malformed_attributes_entities_and_incomplete_documents_fail() {
+        for xml in [r#"<p a="1" a="2"/>"#, "<p>&unknown;</p>", "<p>unfinished"] {
+            assert!(flatten_xml(xml, '.', 0).is_err(), "{xml}");
+        }
+    }
+
+    #[test]
+    fn parsing_depth_is_bounded_even_for_shallow_output() {
+        let nested = |n| format!("{}<leaf/>{}", "<p>".repeat(n), "</p>".repeat(n));
+        assert!(flatten_xml(&nested(MAX_XML_DEPTH - 1), '.', 1).is_ok());
+        assert!(flatten_xml(&nested(MAX_XML_DEPTH), '.', 1).is_err());
+    }
 }

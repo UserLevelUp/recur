@@ -1,0 +1,15 @@
+{
+  "schema": "warp-slice-layer-v1",
+  "warp_id": "main.release.security-029",
+  "slice_id": "automation",
+  "contract_hash": "sha256:a61b9b1b3ac97cea85a95b9f62be70d59839c1e70d4bb6e0bdfb98961dbe3e90",
+  "attempt_id": "verified-v1",
+  "result_state": "accepted",
+  "result_hash": "sha256:46834fc6b6498ebd8d2472f6861f76ca5cc7e3f06ba504f9bb13a1eca7649552",
+  "evidence": {
+    "workflow": [
+      "evidence:warps/main.release.security-029.observations/workflow-v1.evidence.json"
+    ]
+  },
+  "reason": null
+}
